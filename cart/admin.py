@@ -14,7 +14,7 @@ from import_export import resources
 from import_export.formats import base_formats
 
 from teebusiness_core.admin_exports import export_pdf_response
-from .models import Order, OrderItem
+from .models import Order, OrderItem, Payment
 
 EXPORT_FORMATS = [base_formats.CSV, base_formats.XLSX, base_formats.JSON]
 
@@ -54,13 +54,13 @@ class OrderAdmin(ImportExportModelAdmin, ModelAdmin):
     resource_class = OrderResource
     formats = EXPORT_FORMATS
     list_display = ('order_number', 'full_name', 'status_badge', 'payment_method',
-                    'total_gnf', 'created_at', 'invoice_link')
-    list_filter = ('status', 'payment_method', 'shipping_zone', 'created_at')
+                    'is_paid', 'total_gnf', 'created_at', 'invoice_link')
+    list_filter = ('status', 'is_paid', 'payment_method', 'shipping_zone', 'created_at')
     search_fields = ('order_number', 'full_name', 'email', 'phone')
     date_hierarchy = 'created_at'
-    inlines = [OrderItemInline]
+    inlines = [OrderItemInline, PaymentInline]
     readonly_fields = ('order_number', 'user', 'subtotal_gnf', 'shipping_gnf', 'tax_gnf',
-                       'total_gnf', 'created_at', 'updated_at', 'invoice_link')
+                       'total_gnf', 'created_at', 'updated_at', 'invoice_link', 'paid_at')
     list_per_page = 25
     actions = ['mark_confirmed', 'mark_processing', 'mark_shipped', 'mark_delivered',
                'mark_cancelled', export_orders_pdf]
@@ -69,7 +69,7 @@ class OrderAdmin(ImportExportModelAdmin, ModelAdmin):
         ('Order', {'fields': ('order_number', 'status', 'invoice_link', 'created_at', 'updated_at')}),
         ('Customer', {'fields': ('user', 'full_name', 'phone', 'email')}),
         ('Shipping', {'fields': ('shipping_zone', 'city', 'district', 'address')}),
-        ('Payment & totals', {'fields': ('payment_method', 'subtotal_gnf', 'shipping_gnf', 'tax_gnf', 'total_gnf')}),
+        ('Payment & totals', {'fields': ('payment_method', 'is_paid', 'paid_at', 'subtotal_gnf', 'shipping_gnf', 'tax_gnf', 'total_gnf')}),
         ('Note', {'fields': ('note',), 'classes': ('collapse',)}),
     )
 

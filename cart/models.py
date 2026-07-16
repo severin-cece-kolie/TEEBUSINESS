@@ -20,6 +20,7 @@ class Order(models.Model):
         ('mobile_money', 'Mobile Money'),
         ('card', 'Credit/Debit Card'),
         ('cod', 'Cash on Delivery'),
+        ('stripe', 'Stripe (carte bancaire)'),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -42,6 +43,10 @@ class Order(models.Model):
 
     payment_method = models.CharField(max_length=20, choices=PAYMENT_CHOICES, default='cod')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+
+    # Payment status (set True once a Stripe payment succeeds; COD stays False).
+    is_paid = models.BooleanField(default=False)
+    paid_at = models.DateTimeField(null=True, blank=True)
 
     # Money (GNF)
     subtotal_gnf = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -110,3 +115,45 @@ class OrderItem(models.Model):
     def save(self, *args, **kwargs):
         self.subtotal_gnf = (self.unit_price_gnf or Decimal('0')) * self.quantity
         super().save(*args, **kwargs)
+
+
+class Payment(models.Model):
+    """A payment attempt/transaction for an order (Stripe Checkout)."""
+
+    STATUS_CHOICES = [
+        ('pending', 'En attente'),
+        ('paid', 'Payé'),
+        ('failed', 'Échoué'),
+        ('cancelled', 'Annulé'),
+        ('refunded', 'Remboursé'),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='payments')
+    provider = models.CharField(max_length=20, default='stripe')
+    stripe_session_id = models.CharField(max_length=255, blank=True, db_index=True)
+    stripe_payment_intent = models.CharField(max_length=255, blank=True, db_index=True)
+    transaction_id = models.CharField(max_length=255, blank=True)
+    amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    currency = models.CharField(max_length=10, default='gnf')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    error_message = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status']),
+            models.Index(fields=['created_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.provider} {self.get_status_display()} — {self.order.order_number}"
+
+    @property
+    def status_color(self):
+        return {
+            'pending': '#d97706', 'paid': '#16a34a', 'failed': '#dc2626',
+            'cancelled': '#6b7280', 'refunded': '#7c3aed',
+        }.get(self.status, '#6b7280')

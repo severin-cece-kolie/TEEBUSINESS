@@ -24,6 +24,17 @@ SHIPPING_ZONES = {
 }
 SHIPPING_COST_GNF = SHIPPING_ZONES['conakry']['gnf']
 
+# ===== STRIPE CHECKOUT (test/live) =====
+# Keys come from the environment — never hardcode secrets.
+STRIPE_PUBLIC_KEY = env('STRIPE_PUBLIC_KEY', '')
+STRIPE_SECRET_KEY = env('STRIPE_SECRET_KEY', '')
+STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', '')
+# GNF is a Stripe zero-decimal currency. Override (e.g. 'usd') if your Stripe
+# account can't process GNF in test mode.
+STRIPE_CURRENCY = env('STRIPE_CURRENCY', 'gnf').lower()
+# The Stripe option only appears in checkout when both keys are configured.
+STRIPE_ENABLED = bool(STRIPE_SECRET_KEY and STRIPE_PUBLIC_KEY)
+
 PRODUCT_NOTIFICATIONS_ENABLED = env_bool('PRODUCT_NOTIFICATIONS_ENABLED', True)
 
 BUSINESS_PHONE = env('BUSINESS_PHONE', '+224 623 70 78 33')

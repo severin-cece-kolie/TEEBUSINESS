@@ -104,17 +104,23 @@ def send_order_confirmation_email(order, request=None):
         }
         
         html_message = render_to_string('emails/order_confirmation_email.html', context)
-        
+
+        # Orders can be placed by guests (order.user is None) → use order.email.
+        recipient = order.email or (order.user.email if order.user_id else '')
+        if not recipient:
+            logger.warning(f"No recipient for order {order.order_number}; skipping confirmation email.")
+            return False
+
         email = EmailMultiAlternatives(
-            subject=f'Order Confirmation - TEEBUSINESS (#{order.order_number})',
-            body=f'Your order {order.order_number} has been confirmed.',
+            subject=f'Confirmation de commande TEEBUSINESS (#{order.order_number})',
+            body=f'Votre commande {order.order_number} a bien été enregistrée.',
             from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[order.user.email],
+            to=[recipient],
         )
         email.attach_alternative(html_message, "text/html")
         email.send()
-        
-        logger.info(f"Order confirmation email sent to {order.user.email} for order {order.order_number}")
+
+        logger.info(f"Order confirmation email sent to {recipient} for order {order.order_number}")
         return True
     except Exception as e:
         logger.error(f"Failed to send order confirmation email: {str(e)}")

@@ -1,14 +1,61 @@
+import logging
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import F
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 
 from shop.models import Product, ProductSize
-from .models import Order, OrderItem
+from . import stripe_service
+from .models import Order, OrderItem, Payment
+
+logger = logging.getLogger('cart')
+
+
+def _restore_order_stock(order):
+    """Re-credit the stock that was deducted when the order was created."""
+    for item in order.items.all():
+        if item.product_id:
+            ProductSize.objects.filter(product_id=item.product_id, size=item.size).update(
+                quantity=F('quantity') + item.quantity)
+
+
+def _finalize_paid_order(order, payment=None, intent_id='', txn_id=''):
+    """Mark an order paid + confirmed and send the confirmation email. Idempotent."""
+    if order.is_paid:
+        return False
+    from accounts.email_utils import send_order_confirmation_email
+    order.is_paid = True
+    order.paid_at = timezone.now()
+    if order.status == 'pending':
+        order.status = 'confirmed'
+    order.save(update_fields=['is_paid', 'paid_at', 'status', 'updated_at'])
+    if payment is not None:
+        payment.status = 'paid'
+        if intent_id:
+            payment.stripe_payment_intent = intent_id
+        payment.transaction_id = txn_id or intent_id or payment.transaction_id
+        payment.save()
+    try:
+        send_order_confirmation_email(order)
+    except Exception:
+        logger.exception('Confirmation email failed for %s', order.order_number)
+    return True
+
+
+def _cancel_unpaid_order(order, payment_status='cancelled'):
+    """Release held stock + cancel a still-pending, unpaid order. Idempotent."""
+    if order.is_paid or order.status != 'pending':
+        return
+    _restore_order_stock(order)
+    order.status = 'cancelled'
+    order.save(update_fields=['status', 'updated_at'])
+    order.payments.filter(status='pending').update(status=payment_status)
 
 
 def shipping_for_zone(zone):
@@ -265,11 +312,14 @@ def checkout(request):
         'city': getattr(user, 'city', '') if user else '',
         'address': getattr(user, 'address', '') if user else '',
     }
+    stripe_on = stripe_service.stripe_available()
+    payment_choices = [(v, l) for v, l in Order.PAYMENT_CHOICES if v != 'stripe' or stripe_on]
     return render(request, 'cart/checkout.html', {
         'groups': groups, 'subtotal_gnf': total_gnf, 'total_qty': total_qty,
         'shipping_gnf': shipping, 'tax_gnf': tax, 'total_gnf': total,
         'tax_rate': settings.TAX_RATE_PERCENT, 'prefill': prefill,
-        'payment_choices': Order.PAYMENT_CHOICES,
+        'payment_choices': payment_choices,
+        'stripe_enabled': stripe_on,
         'shipping_zones': _shipping_zones_for_display(),
         'default_zone': default_zone,
         'currency_js': _currency_js(request),
@@ -353,9 +403,37 @@ def place_order(request):
         ProductSize.objects.filter(product=row['product'], size=row['size']).update(
             quantity=F('quantity') - row['qty'])
 
+    # --- Payment routing ---
+    if order.payment_method == 'stripe' and stripe_service.stripe_available():
+        payment = Payment.objects.create(
+            order=order, provider='stripe', amount=order.total_gnf,
+            currency=getattr(settings, 'STRIPE_CURRENCY', 'gnf'), status='pending',
+        )
+        try:
+            session = stripe_service.create_checkout_session(request, order, payment)
+        except Exception as exc:
+            logger.exception('Stripe session creation failed for %s', order.order_number)
+            _restore_order_stock(order)
+            order.status = 'cancelled'
+            order.save(update_fields=['status', 'updated_at'])
+            payment.status = 'failed'
+            payment.error_message = str(exc)[:500]
+            payment.save(update_fields=['status', 'error_message', 'updated_at'])
+            messages.error(request, "Le paiement n'a pas pu être initialisé. Réessayez ou choisissez un autre mode de paiement.")
+            return redirect('checkout')
+        payment.stripe_session_id = session.id
+        payment.save(update_fields=['stripe_session_id', 'updated_at'])
+        # Keep the cart until payment succeeds so the visitor can retry on cancel.
+        return redirect(session.url)
+
+    # --- Non-Stripe (COD / mobile money / card): the order is final now ---
     request.session['cart'] = {}
     request.session.modified = True
-
+    try:
+        from accounts.email_utils import send_order_confirmation_email
+        send_order_confirmation_email(order, request)
+    except Exception:
+        logger.exception('Order confirmation email failed for %s', order.order_number)
     return redirect('order_confirmation', order_number=order.order_number)
 
 
@@ -367,3 +445,90 @@ def order_confirmation(request, order_number):
 def order_invoice(request, order_number):
     order = get_object_or_404(Order.objects.prefetch_related('items'), order_number=order_number)
     return render(request, 'cart/invoice.html', {'order': order})
+
+
+# ─────────────────────────────────────────────────────────────
+# Stripe Checkout — return URLs + webhook
+# ─────────────────────────────────────────────────────────────
+
+def stripe_success(request):
+    """Return URL after a successful Stripe payment. Confirms server-side
+    (idempotent with the webhook), clears the cart, shows the confirmation."""
+    order = Order.objects.filter(order_number=request.GET.get('order', '')).first()
+    if order is None:
+        messages.error(request, 'Commande introuvable.')
+        return redirect('cart')
+
+    session_id = request.GET.get('session_id', '')
+    if not order.is_paid and session_id and stripe_service.stripe_available():
+        try:
+            session = stripe_service.retrieve_session(session_id)
+            if session.get('payment_status') == 'paid':
+                payment = order.payments.filter(stripe_session_id=session_id).first() \
+                    or order.payments.first()
+                intent = session.get('payment_intent') or ''
+                with transaction.atomic():
+                    _finalize_paid_order(order, payment, intent_id=intent, txn_id=intent)
+        except Exception:
+            logger.exception('Stripe success confirmation failed for %s', order.order_number)
+
+    request.session['cart'] = {}
+    request.session.modified = True
+    return redirect('order_confirmation', order_number=order.order_number)
+
+
+def stripe_cancel(request):
+    """Return URL when the customer cancels on Stripe. Releases held stock."""
+    order = Order.objects.filter(order_number=request.GET.get('order', '')).first()
+    if order is not None:
+        with transaction.atomic():
+            _cancel_unpaid_order(order, payment_status='cancelled')
+    messages.info(request, 'Paiement annulé. Votre panier est conservé, vous pouvez réessayer.')
+    return redirect('cart')
+
+
+def _order_from_stripe_obj(obj):
+    meta = obj.get('metadata') or {}
+    number = meta.get('order_number') or obj.get('client_reference_id')
+    if number:
+        return Order.objects.filter(order_number=number).first()
+    oid = obj.get('id') or ''
+    pay = (Payment.objects.filter(stripe_session_id=oid).first()
+           or Payment.objects.filter(stripe_payment_intent=oid).first())
+    return pay.order if pay else None
+
+
+@csrf_exempt
+def stripe_webhook(request):
+    """Verified Stripe webhook endpoint. Idempotent; always 200 once accepted."""
+    if request.method != 'POST':
+        return HttpResponse(status=405)
+    sig = request.META.get('HTTP_STRIPE_SIGNATURE', '')
+    try:
+        event = stripe_service.construct_webhook_event(request.body, sig)
+    except Exception as exc:
+        logger.warning('Stripe webhook signature verification failed: %s', exc)
+        return HttpResponse(status=400)
+
+    etype = event['type']
+    obj = event['data']['object']
+    try:
+        order = _order_from_stripe_obj(obj)
+        if order is None:
+            return HttpResponse(status=200)
+
+        if etype in ('checkout.session.completed', 'payment_intent.succeeded'):
+            paid = obj.get('payment_status') in ('paid', None)  # intents have no payment_status
+            if paid:
+                payment = (order.payments.filter(stripe_session_id=obj.get('id')).first()
+                           or order.payments.first())
+                intent = obj.get('payment_intent') or (obj.get('id') if etype.startswith('payment_intent') else '')
+                with transaction.atomic():
+                    _finalize_paid_order(order, payment, intent_id=intent or '', txn_id=intent or '')
+        elif etype in ('payment_intent.payment_failed', 'checkout.session.expired'):
+            with transaction.atomic():
+                _cancel_unpaid_order(order, payment_status='failed')
+    except Exception:
+        logger.exception('Stripe webhook handler error for event %s', etype)
+        # Ack anyway so Stripe doesn't hammer us; the failure is logged.
+    return HttpResponse(status=200)
