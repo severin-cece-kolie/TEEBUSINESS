@@ -1,115 +1,146 @@
 /* TEEBUSINESS storefront: styles that utilities do not express well.
-   Tokens (--color-*, --font-*) come from frontend/tailwind.css. */
+   Tokens (--color-*, --font-*) come from frontend/tailwind.css.
 
-/* Product photos are shot on white. Multiplying them drops the white box onto
-   whatever tint sits behind. */
-.on-tint { mix-blend-mode: multiply; }
+   .field-tone sets the colour of a surface. Its --field / --ink pair comes from
+   shop/showcase.py, and buttons inside it follow automatically. */
+.field-tone { background: var(--field); color: var(--ink); }
 
-/* ===== Home: colour picker ===== */
-.picker { transition: background-color 450ms ease; }
-.picker__grid {
-  display: grid;
-  gap: 0.5rem 2rem;
-  grid-template-areas: "copy" "shoe" "rail";
-}
-.picker__copy { grid-area: copy; }
-.picker__shoe {
-  grid-area: shoe;
+/* ===== Home: colour bands =====
+   Closed bands show the shoe on end, like the ridges of a sole. The open one
+   lays it flat and life size. */
+.bands { display: flex; flex-direction: column; }
+.band {
   position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 210px;
-}
-.picker__shoe img { grid-area: 1 / 1; width: min(100%, 720px); height: 100%; max-height: 210px; object-fit: contain; }
-.picker__shoe img.is-entering { animation: step-in 420ms cubic-bezier(.2,.8,.3,1); }
-@keyframes step-in {
-  from { transform: translateX(9%) rotate(3deg); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-.picker__rail {
-  grid-area: rail;
-  display: flex;
-  gap: 0.5rem;
-  margin-inline: -1rem;
-  padding: 0.25rem 1rem 0.5rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-.picker__rail::-webkit-scrollbar { display: none; }
-.picker__swatch {
-  position: relative;
-  flex: 1 0 88px;
-  height: 68px;
-  padding: 0.5rem;
-  border: 2px solid rgb(255 255 255 / 0.85);
-  border-radius: 6px;
-  isolation: isolate;
-  scroll-snap-align: center;
-}
-.picker__swatch img { width: 100%; height: 100%; object-fit: contain; }
-.picker__swatch[aria-pressed="true"] { border-color: var(--color-luxury-black); }
-@media (min-width: 1024px) {
-  .picker__grid {
-    grid-template-columns: 5fr 7fr;
-    grid-template-areas: "copy shoe" "rail rail";
-    align-items: center;
-    row-gap: 1.5rem;
-  }
-  .picker__shoe { min-height: 430px; }
-  .picker__shoe img { max-height: 430px; }
-  .picker__rail { margin-inline: 0; padding-inline: 0; gap: 0.75rem; }
-  .picker__swatch { height: 92px; }
-}
-
-/* ===== Product card: the photo carries it, no box around the box ===== */
-.product-card__media {
   display: block;
-  position: relative;
-  aspect-ratio: 1;
+  flex: none;
+  height: 4.25rem;
   overflow: hidden;
-  border-radius: 6px;
-  background: var(--color-luxury-grey);
+  transition: height 420ms cubic-bezier(.3,.8,.3,1), flex-grow 420ms cubic-bezier(.3,.8,.3,1);
 }
-.product-card__img { width: 100%; height: 100%; object-fit: contain; padding: 7%; mix-blend-mode: multiply; }
-.product-card__img--studio { padding: 0; object-fit: cover; mix-blend-mode: normal; }
-@media (hover: hover) {
-  .product-card:hover .product-card__title { text-decoration: underline; text-underline-offset: 0.2em; }
+.band:focus-visible { outline: none; }
+.band:focus-visible .band__name { text-decoration: underline; text-decoration-thickness: 4px; }
+.band__shoe {
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 4rem);
+  width: 86vw;
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(.3);
+  transition: transform 420ms cubic-bezier(.3,.8,.3,1), left 420ms cubic-bezier(.3,.8,.3,1);
+}
+.band__name {
+  position: absolute;
+  left: 1rem;
+  top: 1.35rem;
+  font: 850 1.5rem/1 var(--font-display);
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.band__more {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  opacity: 0;
+  visibility: hidden;
+}
+.band.is-open { height: 22rem; }
+.band.is-open .band__shoe { left: 50%; transform: translate(-50%, -52%) rotate(-8deg) scale(1); }
+.band.is-open .band__name { font-size: 2.6rem; font-stretch: 125%; }
+.band.is-open .band__more { opacity: 1; visibility: visible; transition: opacity 200ms ease 220ms; }
+
+@media (min-width: 1024px) {
+  .hero { display: flex; flex-direction: column; height: calc(100svh - 4rem); min-height: 34rem; max-height: 60rem; }
+  .bands { flex: 1; flex-direction: row; min-height: 0; }
+  .band { flex: 1 1 0; width: 0; height: auto; }
+  .band.is-open { flex-grow: 6.5; height: auto; }
+  .band__shoe { left: 50%; top: 42%; width: 40vw; transform: translate(-50%, -50%) rotate(-90deg) scale(.42); }
+  .band.is-open .band__shoe { top: 50%; transform: translate(-50%, -50%) rotate(-10deg) scale(1.06); }
+  .band__name {
+    left: 50%;
+    top: auto;
+    bottom: 1.5rem;
+    font-size: 1.6rem;
+    writing-mode: vertical-rl;
+    transform: translateX(-50%) rotate(180deg);
+  }
+  .band.is-open .band__name {
+    left: 2rem;
+    top: 1.75rem;
+    bottom: auto;
+    font-size: clamp(3rem, 5.4vw, 6rem);
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .band__more { inset: auto 2rem 2rem; }
 }
 
-.photo-soon {
+/* ===== Product wall: colour edge to edge, no gaps ===== */
+.wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 4 / 5;
+  padding: clamp(.85rem, 1.5vw, 1.5rem);
+  overflow: hidden;
+}
+.tile__name {
+  font: 850 clamp(1.25rem, 2.5vw, 2.5rem)/.98 var(--font-display);
+  font-stretch: 105%;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+/* No photo yet: the name fills the tile. */
+.tile--type .tile__name { font-size: clamp(1.9rem, 4.6vw, 4.8rem); line-height: .9; font-stretch: 85%; }
+.tile__photo { position: absolute; inset: 19% 3% 20%; }
+.tile__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: rotate(-8deg); transition: transform 300ms cubic-bezier(.3,.8,.3,1); }
+.tile__photo--plain img { transform: none; }
+.tile__name, .tile__foot { position: relative; }
+.tile:focus-visible { outline-offset: -6px; }
+@media (hover: hover) {
+  .tile:hover img { transform: rotate(4deg) scale(1.06); }
+  .tile:hover .tile__name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
+}
+/* White fallback tiles need an edge against their neighbours. */
+.tile--plain { box-shadow: inset 0 0 0 1px var(--color-luxury-line); }
+
+/* ===== Sizes: each numeral is wider than the last ===== */
+.sizes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1em .28em; font: 850 clamp(3.4rem, 5.35vw, 6.6rem)/1 var(--font-display); letter-spacing: -0.02em; }
+.sizes a:hover { text-decoration: underline; text-decoration-thickness: .1em; text-underline-offset: .12em; }
+
+.size {
   display: grid;
   place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 1rem;
-  color: var(--color-luxury-mid);
-  font-size: 0.875rem;
-  text-align: center;
+  min-width: 3.6rem;
+  height: 3.4rem;
+  padding: 0 .75rem;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+  font: 800 1.25rem/1 var(--font-display);
 }
+.size:hover { text-decoration: underline; text-underline-offset: .2em; }
+.size[aria-pressed="true"] { background: #000; border-color: #000; color: #fff; }
+.size--out { border-color: var(--color-luxury-line); color: #707070; text-decoration: line-through; }
+.size--out:hover { text-decoration: line-through; }
 
-/* ===== Sizes ===== */
-.size {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 3.25rem;
-  height: 3rem;
-  padding: 0 0.75rem;
-  border: 1px solid #a5abaf;
-  border-radius: 6px;
-  background: #fff;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+/* ===== Footer: the outsole ===== */
+.site-footer { position: relative; margin-top: 2.5rem; background: var(--color-brand); color: #fff; --ink: #fff; --field: var(--color-brand); }
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='22'%3E%3Cpath d='M0 22C8 22 9 19 10 14L12 6C13 2 15 0 19 0H45C49 0 51 2 52 6L54 14C55 19 56 22 64 22Z' fill='%23981628'/%3E%3C/svg%3E") repeat-x center / 64px 22px;
 }
-.size:hover { border-color: var(--color-luxury-black); }
-.size[aria-pressed="true"] { background: var(--color-luxury-black); border-color: var(--color-luxury-black); color: #fff; }
-.size--out { border-color: var(--color-luxury-line); background: none; color: #767c80; text-decoration: line-through; }
-.size--out:hover { border-color: var(--color-luxury-line); }
-
-/* ===== Footer: brand colour, full bleed ===== */
-.site-footer { background: var(--color-brand); color: #fff; }
 .site-footer a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-.site-footer :focus-visible { outline-color: #fff; }
+.site-footer .field { color: #000; border-color: transparent; }
+.site-footer__name { font: 850 12.7vw/.8 var(--font-display); font-stretch: 100%; letter-spacing: -0.035em; white-space: nowrap; }
 
-/* Auth forms: field widgets are styled by accounts.forms. */
+.photo-soon { display: grid; place-items: center; width: 100%; height: 100%; padding: 1rem; text-align: center; font-weight: 600; }

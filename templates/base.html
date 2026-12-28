@@ -15,7 +15,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/favicon/favicon-16x16.png' %}">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/favicon/apple-touch-icon.png' %}">
     <meta name="theme-color" content="#981628">
-    <link rel="preload" href="{% static 'fonts/bitter-latin-wght-italic.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/anybody-latin-standard-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{% static 'fonts/hanken-grotesk-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
     {# Canonical local Tailwind v4 build. Custom CSS below remains authoritative. #}
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
@@ -27,21 +27,21 @@
 <body class="overflow-x-clip bg-white font-body text-luxury-black antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[130] focus:rounded-md focus:bg-white focus:px-4 focus:py-3">{% trans "Skip to content" %}</a>
 
-    <header x-data="{ menu: false, cartCount: {{ cart_count|default:0 }} }" @cart-count.window="cartCount = $event.detail" @keydown.escape="menu = false" class="sticky top-0 z-50 border-b border-luxury-line bg-white">
-        <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:gap-6 lg:px-8">
+    <header x-data="{ menu: false, cartCount: {{ cart_count|default:0 }} }" @cart-count.window="cartCount = $event.detail" @keydown.escape="menu = false" class="sticky top-0 z-50 bg-white">
+        <div class="flex h-16 items-center gap-2 px-4 sm:px-6 lg:gap-6 lg:px-8">
             <a href="{% url 'home' %}" class="flex shrink-0 items-center gap-2.5" aria-label="TEEBUSINESS">
                 <img src="{% static 'assets/images/mark.webp' %}" alt="" width="236" height="220" class="h-9 w-auto">
-                <span class="font-display text-xl leading-none">Tee Business</span>
+                <span class="font-display text-lg leading-none">Tee Business</span>
             </a>
 
             <nav class="hidden items-center gap-6 font-medium lg:flex" aria-label="{% trans 'Main menu' %}">
-                <a href="{% url 'catalog' %}" class="hover:text-brand">{% trans "Shop" %}</a>
-                <a href="{% url 'about' %}" class="hover:text-brand">{% trans "About" %}</a>
-                <a href="{% url 'faq' %}" class="hover:text-brand">{% trans "FAQ" %}</a>
-                <a href="{% url 'contact' %}" class="hover:text-brand">{% trans "Contact" %}</a>
+                <a href="{% url 'catalog' %}" class="decoration-[3px] underline-offset-8 hover:underline">{% trans "Shop" %}</a>
+                <a href="{% url 'about' %}" class="decoration-[3px] underline-offset-8 hover:underline">{% trans "About" %}</a>
+                <a href="{% url 'faq' %}" class="decoration-[3px] underline-offset-8 hover:underline">{% trans "FAQ" %}</a>
+                <a href="{% url 'contact' %}" class="decoration-[3px] underline-offset-8 hover:underline">{% trans "Contact" %}</a>
             </nav>
 
-            <form action="{% url 'catalog' %}" method="get" role="search" class="ml-auto hidden w-full max-w-64 items-center rounded-md bg-luxury-grey px-3 lg:flex">
+            <form action="{% url 'catalog' %}" method="get" role="search" class="ml-auto hidden w-full max-w-64 items-center rounded-xl bg-luxury-grey px-3 lg:flex">
                 <svg class="h-4 w-4 shrink-0 text-luxury-mid" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 <input type="search" name="q" value="{{ request.GET.q }}" aria-label="{% trans 'Search products' %}" placeholder="{% trans 'Search products' %}" class="h-10 w-full bg-transparent px-2 text-sm">
             </form>
@@ -122,7 +122,7 @@
     </main>
 
     <footer class="site-footer">
-        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+        <div class="px-4 pb-6 pt-10 sm:px-6 md:pt-14 lg:px-8">
             {% include 'includes/newsletter_section.html' %}
             <div class="mt-12 grid grid-cols-2 gap-8 md:grid-cols-4">
                 <div>
@@ -155,10 +155,7 @@
                     {% include 'includes/social_links.html' %}
                 </div>
             </div>
-            <div class="mt-12 flex items-end justify-between gap-6">
-                <p class="font-display text-[clamp(2.4rem,11vw,8.5rem)] leading-[0.85]" aria-hidden="true">Tee Business</p>
-                <img src="{% static 'assets/images/mark.webp' %}" alt="" width="236" height="220" loading="lazy" class="hidden h-24 w-auto brightness-0 invert md:block lg:h-28">
-            </div>
+            <p class="site-footer__name mt-14" aria-hidden="true">Tee Business</p>
             <p class="mt-6 text-sm">© {% now "Y" %} TEEBUSINESS. {% trans "All rights reserved." %}</p>
         </div>
     </footer>

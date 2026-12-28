@@ -8,30 +8,28 @@
 {% block content %}
 {{ gallery|json_script:"gallery" }}
 {{ stock|json_script:"stock" }}
-<div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-10 lg:px-8" x-data="productDetail()">
-  <nav class="mb-5 text-luxury-mid" aria-label="{% trans 'Breadcrumb' %}">
-    <a href="{% url 'catalog' %}" class="hover:text-brand">{% trans "Shop" %}</a> <span aria-hidden="true">/</span>
-    <a href="{% url 'catalog' %}?category={{ product.category.slug|urlencode }}" class="hover:text-brand">{{ product.category.name|title }}</a>
-  </nav>
-
-  <div class="grid gap-8 lg:grid-cols-[7fr_5fr] lg:gap-14">
+{% with first=product.images.all.0 %}
+<div x-data="productDetail()">
+  <div class="grid lg:grid-cols-[1.35fr_1fr]">
     <!-- Gallery -->
-    <div>
-      <div class="relative aspect-square overflow-hidden rounded-lg bg-luxury-grey md:aspect-[5/4]">
-        {% if gallery %}
-        <button type="button" @click="$refs.zoom.showModal()" class="block h-full w-full cursor-zoom-in" aria-label="{% trans 'Enlarge the photo' %}">
-          <img src="{{ gallery.0.url }}" :src="images[current].url" alt="{{ product.name }}" fetchpriority="high" :class="images[current].cutout ? 'on-tint object-contain p-6 md:p-10' : 'object-cover'" class="h-full w-full">
-        </button>
-        {% else %}
-        <div class="photo-soon">{% trans "Photo coming soon" %}</div>
-        {% endif %}
-      </div>
+    <div class="field-tone relative flex flex-col lg:min-h-[calc(100svh-4rem)]" style="{% if first and not first.cutout_url %}--field:#f1f1f1;--ink:#000000{% else %}--field:{{ product.field }};--ink:{{ product.ink }}{% endif %}">
+      <h1 class="px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+        <span class="mb-3 block text-lg leading-none">{{ product.model_name }}</span>
+        <span class="block font-display text-[clamp(2.8rem,7.4vw,7.5rem)] leading-[0.88]">{{ product.colour_name }}</span>
+      </h1>
+      {% if gallery %}
+      <button type="button" @click="$refs.zoom.showModal()" class="relative min-h-[17rem] flex-1 cursor-zoom-in sm:min-h-[26rem]" aria-label="{% trans 'Enlarge the photo' %}">
+        <img src="{{ gallery.0.url }}" :src="images[current].url" alt="{{ product.name }}" fetchpriority="high" class="absolute inset-0 h-full w-full object-contain p-4 lg:p-8" :class="images[current].cutout ? '' : 'mix-blend-multiply'">
+      </button>
+      {% else %}
+      <p class="flex-1 px-4 py-20 text-lg sm:px-6 lg:px-8">{% trans "Photo coming soon" %}</p>
+      {% endif %}
       {% if gallery|length > 1 %}
-      <div class="mt-3 grid grid-cols-5 gap-2 md:gap-3">
+      <div class="flex gap-2 px-4 pb-5 sm:px-6 lg:px-8 lg:pb-8">
         {% for photo in gallery %}
-        <button type="button" @click="current = {{ forloop.counter0 }}" :aria-pressed="current === {{ forloop.counter0 }}" :class="current === {{ forloop.counter0 }} ? 'border-luxury-black' : 'border-transparent'"
-                class="aspect-square overflow-hidden rounded-md border-2 bg-luxury-grey" aria-label="{% trans 'Photo' %} {{ forloop.counter }}">
-          <img src="{{ photo.url }}" alt="" class="h-full w-full {% if photo.cutout %}on-tint object-contain p-1.5{% else %}object-cover{% endif %}">
+        <button type="button" @click="current = {{ forloop.counter0 }}" :aria-pressed="current === {{ forloop.counter0 }}" :class="current === {{ forloop.counter0 }} ? 'border-current' : 'border-transparent'"
+                class="h-16 w-20 overflow-hidden rounded-xl border-[3px] p-1 md:h-20 md:w-28" aria-label="{% trans 'Photo' %} {{ forloop.counter }}">
+          <img src="{{ photo.url }}" alt="" class="h-full w-full {% if photo.cutout %}object-contain{% else %}rounded-md object-cover{% endif %}">
         </button>
         {% endfor %}
       </div>
@@ -39,11 +37,10 @@
     </div>
 
     <!-- Buying -->
-    <div>
-      <h1 class="font-display text-3xl leading-[1.08] md:text-4xl">{{ product.name }}</h1>
-      <p class="mt-3 text-2xl font-semibold">
+    <div class="px-4 py-8 sm:px-6 lg:px-12 lg:py-10">
+      <p class="font-display text-4xl leading-none md:text-5xl">
         {{ product.discounted_price|convert_price:request }}
-        {% if product.discount_percent > 0 %}<s class="ml-2 text-lg font-normal text-luxury-mid">{{ product.price_gnf|convert_price:request }}</s> <span class="ml-1 rounded-sm bg-brand px-2 py-0.5 text-base text-white">-{{ product.discount_percent }}%</span>{% endif %}
+        {% if product.discount_percent > 0 %}<s class="ml-2 font-body text-lg font-normal text-luxury-mid">{{ product.price_gnf|convert_price:request }}</s> <span class="font-body text-lg">-{{ product.discount_percent }}%</span>{% endif %}
       </p>
       {% if product.description %}<p class="mt-4 max-w-prose leading-relaxed text-luxury-mid">{{ product.description|linebreaksbr }}</p>{% endif %}
 
@@ -53,7 +50,7 @@
         <fieldset>
           <legend class="mb-2 font-semibold">{% trans "Size (EU)" %}</legend>
           <div class="flex flex-wrap gap-2">
-            {% for s in product.sizes.all %}
+            {% for s in product.sizes.all|dictsort:"size" %}
             {% if s.quantity > 0 %}
             <button type="submit" name="size" value="{{ s.size }}" @click.prevent="pick('{{ s.size }}')" :aria-pressed="size === '{{ s.size }}'" class="size">{{ s.size }}</button>
             {% else %}
@@ -67,7 +64,7 @@
         </fieldset>
         <div class="mt-6 flex gap-3">
           <label class="sr-only" for="qty">{% trans "Quantity" %}</label>
-          <div class="flex shrink-0 items-center rounded-md border border-[#a5abaf]">
+          <div class="flex shrink-0 items-center rounded-xl border-[1.5px] border-[#8a8a8a]">
             <button type="button" @click="quantity = Math.max(1, quantity - 1)" class="h-12 w-11 text-xl" aria-label="{% trans 'Decrease quantity' %}">−</button>
             <input id="qty" type="number" name="quantity" x-model.number="quantity" value="1" min="1" :max="max()" class="h-12 w-10 bg-transparent text-center font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
             <button type="button" @click="quantity = Math.min(max(), quantity + 1)" class="h-12 w-11 text-xl" aria-label="{% trans 'Increase quantity' %}">+</button>
@@ -76,8 +73,8 @@
         </div>
       </form>
       {% else %}
-      <div class="mt-7 rounded-lg bg-luxury-grey p-5">
-        <p class="font-semibold">{% trans "Not in stock right now" %}</p>
+      <div class="mt-8 rounded-2xl bg-luxury-grey p-6">
+        <p class="font-display text-2xl leading-tight">{% trans "Not in stock right now" %}</p>
         <p class="mt-1 text-luxury-mid">{% trans "Tell us your size: we will let you know when this pair can be delivered." %}</p>
         <a href="{{ whatsapp_url }}?product={{ product.name|urlencode:'' }}" target="_blank" rel="noopener noreferrer" class="btn mt-4 w-full sm:w-auto">{% trans "Ask on WhatsApp" %}</a>
       </div>
@@ -101,14 +98,13 @@
   {% endif %}
 
   {% if similar_products %}
-  <section class="mt-16 md:mt-24">
-    <h2 class="mb-6 font-display text-3xl">{% trans "Other colours" %}</h2>
-    <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 lg:grid-cols-4">
-      {% for product in similar_products %}{% include 'includes/product_card.html' %}{% endfor %}
-    </div>
+  <section>
+    <h2 class="px-4 pb-6 pt-14 font-display text-3xl leading-none sm:px-6 md:text-5xl lg:px-8">{% trans "Other colours" %}</h2>
+    <div class="wall">{% for product in similar_products %}{% include 'includes/product_card.html' %}{% endfor %}</div>
   </section>
   {% endif %}
 </div>
+{% endwith %}
 {% endblock %}
 
 {% block extra_js %}

@@ -1,116 +1,66 @@
 {% extends 'base.html' %}
-{% load static i18n currency_tags %}
+{% load i18n currency_tags %}
 
 {% block title %}TEEBUSINESS — {% trans "Slides and clogs in Conakry" %}{% endblock %}
 
 {% block content %}
-<!-- Colour picker -->
-{% if hero_pairs %}
-{{ hero_pairs|json_script:"hero-pairs" }}
-{% with first=hero_pairs.0 %}
-<section class="picker" x-data="colourPicker()" style="background-color: {{ first.tint }}" :style="{ backgroundColor: pair.tint }">
-  <div class="picker__grid mx-auto max-w-7xl px-4 pb-6 pt-8 sm:px-6 lg:px-8 lg:pb-10 lg:pt-10">
-    <div class="picker__copy">
-      <h1 class="font-display text-[clamp(2.6rem,6.4vw,5.25rem)] leading-[0.95]">{% trans "Pick your colour." %}</h1>
-      <p class="mt-4 max-w-md text-lg">{% trans "Slides and clogs delivered in Conakry and across Guinea. You can pay on delivery." %}</p>
-      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a href="{{ first.url }}" :href="pair.url" class="btn">{% trans "See this pair" %}</a>
-        <a href="{% url 'catalog' %}" class="text-link">{% trans "Browse the whole shop" %}</a>
-      </div>
-      <p class="mt-6" aria-live="polite"><span class="font-semibold" x-text="pair.name">{{ first.name }}</span><br><span x-text="pair.price">{{ first.price }}</span></p>
-    </div>
-    <a class="picker__shoe" href="{{ first.url }}" :href="pair.url" tabindex="-1" aria-hidden="true">
-      <img x-ref="shoe" src="{{ first.image }}" :src="pair.image" alt="" fetchpriority="high" class="on-tint" @animationend="$el.classList.remove('is-entering')">
+<!-- Colour bands -->
+<section class="hero">
+  <div class="px-4 pb-4 pt-5 sm:px-6 lg:flex lg:items-end lg:justify-between lg:gap-8 lg:px-8">
+    <h1 class="font-display text-[clamp(2.5rem,5.6vw,6.5rem)] leading-[0.92]">{% trans "Pick your colour." %}</h1>
+    <p class="mt-3 max-w-xs text-pretty lg:mt-0 lg:pb-1">{% trans "Slides and clogs delivered in Conakry and across Guinea. You can pay on delivery." %}</p>
+  </div>
+  <div class="bands" x-data="{ open: 0 }">
+    {% for pair in hero_pairs %}
+    {# Touch: first tap opens the band, second one follows the link. Mouse: hovering opens it. #}
+    <a href="{% url 'product_detail' pair.product.slug %}" class="band field-tone{% if forloop.first %} is-open{% endif %}" style="--field:{{ pair.product.field }};--ink:{{ pair.product.ink }}"
+       :class="{ 'is-open': open === {{ forloop.counter0 }} }"
+       @pointerenter="if ($event.pointerType === 'mouse') open = {{ forloop.counter0 }}"
+       @focus="if ($el.matches(':focus-visible')) open = {{ forloop.counter0 }}"
+       @click="if (open !== {{ forloop.counter0 }}) { $event.preventDefault(); open = {{ forloop.counter0 }} }">
+      <img src="{{ pair.image }}" alt="" class="band__shoe"{% if forloop.first %} fetchpriority="high"{% endif %}>
+      <span class="band__name">{{ pair.product.colour_name }}</span>
+      <span class="band__more">
+        <span class="text-lg leading-tight">{{ pair.product.model_name }}<br><strong>{{ pair.product.discounted_price|convert_price:request }}</strong></span>
+        <span class="btn">{% trans "See this pair" %}</span>
+      </span>
     </a>
-    <div class="picker__rail" role="group" aria-label="{% trans 'Colours' %}">
-      {% for pair in hero_pairs %}
-      <button type="button" class="picker__swatch" style="background-color: {{ pair.tint }}" @click="choose({{ forloop.counter0 }})" :aria-pressed="current === {{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ pair.name }}">
-        <img src="{{ pair.image }}" alt="" class="on-tint">
-      </button>
-      {% endfor %}
-    </div>
+    {% endfor %}
   </div>
 </section>
-{% endwith %}
-{% else %}
-{% trans "Pick your colour." as title %}
-{% include 'includes/page_hero.html' %}
-{% endif %}
 
-<!-- The two families -->
-{% if categories %}
-<section class="mx-auto grid max-w-7xl gap-4 px-4 pt-12 sm:px-6 md:grid-cols-2 md:gap-6 md:pt-20 lg:px-8">
-  {% for category in categories %}
-  <a href="{% url 'catalog' %}?category={{ category.slug|urlencode }}" class="group flex items-center justify-between gap-4 overflow-hidden rounded-lg bg-luxury-grey pl-6 md:pl-8">
-    <span class="py-8">
-      <span class="block font-display text-2xl leading-tight group-hover:text-brand md:text-3xl">{{ category.name|title }}</span>
-      <span class="mt-2 block text-luxury-mid">{% blocktrans count n=category.product_count %}{{ n }} colour{% plural %}{{ n }} colours{% endblocktrans %}<br>{% trans "from" %} {{ category.min_price|convert_price:request }}</span>
-    </span>
-    {% with photo=category.cover.images.all.0 %}{% if photo %}<img src="{{ photo.image.url }}" alt="" loading="lazy" class="on-tint h-44 w-1/2 object-contain p-3 md:h-60">{% endif %}{% endwith %}
+<!-- Sizes -->
+<section class="px-4 py-14 sm:px-6 md:py-20 lg:px-8">
+  <h2 class="font-display text-3xl leading-none md:text-5xl">{% trans "What is your size?" %}</h2>
+  <p class="mt-3 max-w-xl text-lg">{% trans "Tap it: we answer on WhatsApp with the colours available for you." %}</p>
+  <div class="sizes mt-8 md:mt-10">
+    {% for size in sizes %}
+    {% blocktrans asvar size_text %}Hello, I wear size {{ size }}. Which pairs do you have?{% endblocktrans %}
+    <a href="{{ whatsapp_url }}?text={{ size_text|urlencode:'' }}" target="_blank" rel="noopener noreferrer" style="font-stretch:{% widthratio forloop.counter0 10 100 as extra %}{{ extra|add:50 }}%">{{ size }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- The wall -->
+{% if wall %}
+<section class="wall" aria-label="{% trans 'Shop' %}">
+  {% for product in wall %}{% include 'includes/product_card.html' %}{% endfor %}
+  <a href="{% url 'catalog' %}" class="tile field-tone" style="--field:#000000;--ink:#ffffff">
+    <span class="tile__name">{% trans "Browse the whole shop" %}</span>
   </a>
-  {% endfor %}
 </section>
 {% endif %}
 
-{% if best_sellers %}
-<section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 md:pt-20 lg:px-8">
-  <h2 class="mb-6 font-display text-3xl md:text-4xl">{% trans "Best Sellers" %}</h2>
-  <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-    {% for product in best_sellers %}{% include 'includes/product_card.html' %}{% endfor %}
+<!-- Delivery -->
+<section class="grid gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_2fr] lg:px-8">
+  <div>
+    <h2 class="font-display text-3xl leading-none md:text-5xl">{% trans "Delivered to your door" %}</h2>
+    <p class="mt-4 max-w-sm text-lg">{% trans "Pay in cash when you receive your pair, or by mobile money." %}</p>
   </div>
+  <dl class="grid gap-5 font-display text-[clamp(1.35rem,3.4vw,3.25rem)] leading-none">
+    {% for zone in shipping_zones %}
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><dt style="font-stretch:75%">{{ zone.label }}</dt><dd class="tabular-nums">{{ zone.gnf|convert_price:request }}</dd></div>
+    {% endfor %}
+  </dl>
 </section>
-{% endif %}
-
-<!-- All products -->
-{% if all_products %}
-<section id="all-products" class="mx-auto max-w-7xl scroll-mt-16 px-4 py-12 sm:px-6 md:py-20 lg:px-8">
-  <div class="mb-6 flex items-baseline justify-between gap-4 md:mb-8">
-    <h2 class="font-display text-3xl md:text-4xl">{% trans "In the shop" %}</h2>
-    <a href="{% url 'catalog' %}" class="shrink-0 text-link">{% trans "Filter" %}</a>
-  </div>
-  <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4">
-    {% for product in all_products %}{% include 'includes/product_card.html' %}{% endfor %}
-  </div>
-  {% include 'includes/pagination.html' with page=all_products page_range=page_range anchor='all-products' %}
-</section>
-{% endif %}
-
-<!-- Delivery and sizing -->
-<section class="grid bg-luxury-grey lg:grid-cols-2">
-  <img src="{% static 'assets/images/background1.jpg' %}" alt="" loading="lazy" width="1376" height="768" class="h-64 w-full object-cover sm:h-96 lg:h-full">
-  <div class="px-4 py-12 sm:px-6 md:py-20 lg:max-w-2xl lg:px-16">
-    <h2 class="font-display text-3xl md:text-4xl">{% trans "Delivered to your door" %}</h2>
-    <table class="mt-6 w-full text-left">
-      <caption class="sr-only">{% trans "Shipping costs" %}</caption>
-      <tbody>
-        {% for zone in shipping_zones %}
-        <tr class="border-b border-luxury-line"><th scope="row" class="py-3 pr-4 font-medium">{{ zone.label }}</th><td class="py-3 text-right font-semibold tabular-nums">{{ zone.gnf|convert_price:request }}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <h3 class="mt-10 text-lg font-bold">{% trans "Unsure about your size?" %}</h3>
-    <p class="mt-1 text-luxury-mid">{% trans "We stock EU 38 to 48. Tell us what you usually wear and we will advise you before you order." %}</p>
-    <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline mt-5">{% trans "Ask on WhatsApp" %}</a>
-  </div>
-</section>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-  function colourPicker() {
-    const pairs = JSON.parse(document.getElementById('hero-pairs').textContent);
-    return {
-      pairs, current: 0,
-      get pair() { return this.pairs[this.current]; },
-      choose(i) {
-        if (i === this.current) return;
-        this.current = i;
-        const shoe = this.$refs.shoe;
-        shoe.classList.remove('is-entering');
-        void shoe.offsetWidth; // restart the animation
-        shoe.classList.add('is-entering');
-      },
-    };
-  }
-</script>
 {% endblock %}

@@ -2,15 +2,13 @@ from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib import messages
-from django.db.models import Count, Min
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext
 
 from cart.shipping import shipping_zones_for_display
-from shop.models import Category, Product
-from shop.pagination import paginate
+from shop.models import Product
 from accounts.ratelimit import rate_limit
 from accounts.email_utils import send_contact_form_email
 from .forms import ContactForm
@@ -46,27 +44,14 @@ def whatsapp_redirect(request):
 
 def home(request):
     products = Product.objects.active_listing()
-    # Only products actually flagged as popular: no invented best sellers.
-    best_sellers = products.filter(is_popular=True)[:4]
-    categories = (Category.objects
-                  .filter(products__is_active=True)
-                  .annotate(product_count=Count('products'), min_price=Min('products__price_gnf'))
-                  .order_by('-product_count'))[:2]
-    for category in categories:
-        category.cover = products.filter(
-            category=category, images__order=0, images__image__iendswith='.png').first()
-
-    # Full catalogue on Home too — paginated, same products as Shop.
-    all_page, all_page_range = paginate(request, products)
-
     return render(request, 'pages/home.html', {
-        'hero_pairs': hero_pairs(request),
-        'categories': categories,
-        'best_sellers': best_sellers,
+        'hero_pairs': hero_pairs(),
+        # Eleven pairs plus the "whole shop" tile fill the wall at 2, 3 or 4 columns.
+        'wall': products.filter(has_photo=True)[:11],
+        'sizes': range(38, 49),
         'shipping_zones': shipping_zones_for_display(),
-        'all_products': all_page,
-        'page_range': all_page_range,
     })
+
 
 def about(request):
     return render(request, 'pages/about.html')

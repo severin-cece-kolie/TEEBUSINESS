@@ -1,7 +1,7 @@
-"""Shared pagination helper used by both Home and Shop (no duplicated logic)."""
+"""Shared pagination helper for the shop."""
 from django.core.paginator import Paginator
 
-PRODUCTS_PER_PAGE = 12  # divisible by 2 / 3 / 4 → fills every grid breakpoint cleanly
+PRODUCTS_PER_PAGE = 24  # divisible by 2 / 3 / 4 → fills every grid breakpoint cleanly
 
 
 def paginate(request, queryset, per_page=PRODUCTS_PER_PAGE):

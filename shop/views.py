@@ -10,8 +10,8 @@ from .pagination import paginate
 
 def catalog(request):
     products = Product.objects.active_listing()
-    categories = Category.objects.all()
-    brands = Brand.objects.all()
+    categories = Category.objects.filter(products__is_active=True).distinct()
+    brands = Brand.objects.filter(product__is_active=True).distinct()
 
     category_slug = request.GET.get('category', '').strip()
     brand_id = request.GET.get('brand', '').strip()
@@ -48,7 +48,7 @@ def product_detail(request, slug):
     return render(request, 'shop/product_detail.html', {
         'product': product,
         'gallery': [
-            {'url': img.image.url, 'cutout': img.is_cutout} for img in product.images.all()
+            {'url': img.cutout_url or img.image.url, 'cutout': bool(img.cutout_url)} for img in product.images.all()
         ],
         'stock': {s.size: s.quantity for s in product.sizes.all()},
         'shipping_zones': shipping_zones_for_display(),

@@ -1476,3 +1476,23 @@ msgstr "article(s)"
 
 msgid "You’re already on the list — thank you!"
 msgstr "Vous êtes déjà inscrit. Merci !"
+
+msgid "What is your size?"
+msgstr "Quelle est votre pointure ?"
+
+msgid "Tap it: we answer on WhatsApp with the colours available for you."
+msgstr ""
+"Touchez-la : nous vous répondons sur WhatsApp avec les couleurs disponibles "
+"pour vous."
+
+msgid "Hello, I wear size %(size)s. Which pairs do you have?"
+msgstr "Bonjour, je chausse du %(size)s. Quelles paires avez-vous ?"
+
+msgid "Pay in cash when you receive your pair, or by mobile money."
+msgstr "Payez en espèces à la réception, ou par mobile money."
+
+msgid "All"
+msgstr "Tout"
+
+msgid "Search"
+msgstr "Rechercher"

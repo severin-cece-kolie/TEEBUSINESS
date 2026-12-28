@@ -101,7 +101,8 @@ Confirmed project commands:
 ## UI/UX conventions
 
 - `templates/base.html` is the storefront shell; `templates/base_auth.html` is the split-screen authentication shell.
-- The visual system comes from the logo: crimson `brand` (#981628), charcoal text, cool grey surfaces, Bitter italic for display (`font-display`), Hanken Grotesk for text, and the `.btn`, `.btn-outline`, `.field` component classes. Headings use sentence case; avoid small labels above headings. The home colour picker (`pages/hero.py`) is the signature element.
+- Colour comes from the products: every pair sits on a flat, contrasting field defined in `shop/showcase.py` (`Product.field`/`ink`), applied with `.field-tone` (`--field`/`--ink`); buttons inside follow. Neutrals are pure black and white, the logo crimson is kept for the mark and footer. Display type is Anybody (`font-display`), which varies in width rather than weight; text is Hanken Grotesk. Sentence case, no small labels above headings.
+- Transparent product photos live in `static/assets/cutouts/<media file name>.webp`. Products without a cut-out show their photo on white. The home bands are listed in `pages/hero.py`.
 - Reuse `templates/includes/` components such as product cards, heroes, pagination, social links, newsletter, notifications, and WhatsApp UI.
 - Alpine powers menus, modals, checkout interactions, toast notifications, and AJAX add-to-cart. Preserve non-JavaScript form fallbacks where they exist.
 - `static/css/premium.css` contains active custom storefront styles. The audited legacy `static/styles/`, browser currency helper, Tailwind v3 input/config, and unused favicon variants were removed.

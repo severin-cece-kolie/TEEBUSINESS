@@ -1,6 +1,6 @@
 {% load i18n %}
 {# Floating WhatsApp link. The number stays server-side (whatsapp_redirect). #}
-{# Hidden during checkout and over the footer, where it would cover form fields. #}
+{# Hidden during checkout and over the hero and footer, where it would cover controls. #}
 {% if request.resolver_match.url_name != 'cart' and request.resolver_match.url_name != 'checkout' %}
 <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" aria-label="{% trans 'Chat on WhatsApp' %}" id="wa-float"
    class="fixed bottom-4 right-4 z-[80] grid h-12 w-12 place-items-center rounded-full bg-[#0b7a43] text-white shadow-lg hover:bg-[#075e33] md:bottom-5 md:right-5 md:h-14 md:w-14">
@@ -8,11 +8,13 @@
 </a>
 <script>
   (function () {
-    var button = document.getElementById('wa-float'), footer = document.querySelector('.site-footer');
-    if (!footer || !('IntersectionObserver' in window)) return;
-    new IntersectionObserver(function (entries) {
-      button.style.display = entries[entries.length - 1].isIntersecting ? 'none' : '';
-    }).observe(footer);
+    var button = document.getElementById('wa-float'), covered = new Set();
+    if (!('IntersectionObserver' in window)) return;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { covered[e.isIntersecting ? 'add' : 'delete'](e.target); });
+      button.style.display = covered.size ? 'none' : '';
+    });
+    document.querySelectorAll('.hero, .site-footer').forEach(function (el) { observer.observe(el); });
   })();
 </script>
 {% endif %}

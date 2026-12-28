@@ -34,13 +34,13 @@
   <button type="submit" class="btn w-full">{% trans "Sign in" %}</button>
 </form>
 
-<div class="mt-5 flex items-center justify-between text-sm font-medium text-brand">
-  <a href="{% url 'password_reset' %}" class="transition hover:text-brand-dark">{% trans "Forgot password?" %}</a>
-  <a href="{% url 'register' %}" class="underline underline-offset-2 transition hover:text-brand-dark">{% trans "Create an account" %}</a>
+<div class="mt-5 flex items-center justify-between text-sm font-medium">
+  <a href="{% url 'password_reset' %}" class="hover:underline">{% trans "Forgot password?" %}</a>
+  <a href="{% url 'register' %}" class="underline underline-offset-2">{% trans "Create an account" %}</a>
 </div>
 
-<p class="mt-4 text-center text-xs text-[#6b5a50]">
+<p class="mt-4 text-center text-sm text-luxury-mid">
   {% trans "Account not verified?" %}
-  <a href="{% url 'resend_otp' %}" class="font-semibold text-brand underline-offset-2 hover:underline">{% trans "Receive a new code" %}</a>
+  <a href="{% url 'resend_otp' %}" class="font-semibold underline-offset-2 hover:underline">{% trans "Receive a new code" %}</a>
 </p>
 {% endblock %}

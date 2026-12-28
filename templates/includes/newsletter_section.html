@@ -2,7 +2,7 @@
 {% load i18n %}
 <div class="grid gap-6 md:grid-cols-2 md:items-end md:gap-12">
   <div>
-    <h2 class="font-display text-3xl leading-tight md:text-4xl">{% trans "Know when new colours arrive" %}</h2>
+    <h2 class="font-display text-3xl leading-none md:text-5xl">{% trans "Know when new colours arrive" %}</h2>
     <p class="mt-2 max-w-md">{% trans "New arrivals, restocks and discounts. Nothing else." %}</p>
   </div>
   <form x-data="newsletterForm()" @submit.prevent="submit">
@@ -10,7 +10,7 @@
     <label for="footer-newsletter" class="field-label">{% trans "Email or phone number" %}</label>
     <div class="flex flex-col gap-2 sm:flex-row">
       <input id="footer-newsletter" type="text" x-model="contactValue" name="contact" maxlength="254" autocomplete="email" class="field" required>
-      <button type="submit" :disabled="loading" class="btn shrink-0 bg-luxury-black hover:bg-black">{% trans "Subscribe" %}</button>
+      <button type="submit" :disabled="loading" class="btn shrink-0">{% trans "Subscribe" %}</button>
     </div>
     <p x-show="message" role="status" class="mt-2 font-medium" x-text="message" style="display:none;"></p>
   </form>

@@ -18,14 +18,16 @@
     <main class="flex flex-col px-4 py-6 sm:px-10">
       <a href="{% url 'home' %}" class="flex items-center gap-2.5 self-start" aria-label="TEEBUSINESS">
         <img src="{% static 'assets/images/mark.webp' %}" alt="" width="236" height="220" class="h-9 w-auto">
-        <span class="font-display text-xl leading-none">Tee Business</span>
+        <span class="font-display text-lg leading-none">Tee Business</span>
       </a>
       <div class="mx-auto my-auto w-full max-w-md py-10">
         {% block form_panel %}{% endblock %}
         <a href="{% url 'home' %}" class="mt-8 inline-block text-link">{% trans "Continue without signing in" %}</a>
       </div>
     </main>
-    <div class="hidden bg-brand bg-cover bg-center lg:block" style="background-image:url('{% static 'assets/images/background1.jpg' %}')"></div>
+    <div class="field-tone relative hidden overflow-hidden lg:block" style="--field:#ffc21a;--ink:#000000">
+      <img src="{% static 'assets/cutouts/3_UvsyFQu.png.webp' %}" alt="" class="absolute left-1/2 top-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2 -rotate-12">
+    </div>
   </div>
   <script>
     function togglePassword(btn) {

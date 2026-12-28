@@ -4,7 +4,7 @@
 {% block title %}{% trans "My Account" %} — TEEBUSINESS{% endblock %}
 
 {% block content %}
-<section class="bg-luxury-grey/40 py-10 md:py-16">
+<section class="bg-white py-10 md:py-16">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
     <!-- Greeting -->
@@ -17,7 +17,7 @@
       </div>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
-        <button type="submit" class="inline-flex items-center gap-2 rounded-full border border-luxury-line bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-luxury-black hover:text-white">
+        <button type="submit" class="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-black bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-luxury-black hover:text-white">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
           {% trans "Sign out" %}
         </button>
@@ -31,53 +31,35 @@
     </div>
 
     <!-- Quick actions -->
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      <a href="{% url 'orders' %}" class="group rounded-md border border-luxury-line bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
-        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-luxury-grey transition group-hover:bg-luxury-black group-hover:text-white">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 10-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-        </div>
-        <h3 class="font-display text-lg">{% trans "My Orders" %}</h3>
-        <p class="mt-1 text-sm text-luxury-mid">{% trans "Track and review your purchases." %}</p>
+    <div class="grid grid-cols-2 lg:grid-cols-3">
+      <a href="{% url 'orders' %}" class="field-tone flex min-h-36 flex-col justify-between p-5 hover:underline" style="--field:#ffc21a;--ink:#000000">
+        <h3 class="font-display text-xl leading-none md:text-3xl">{% trans "My Orders" %}</h3>
+        <p class="mt-3">{% trans "Track and review your purchases." %}</p>
       </a>
 
-      <a href="{% url 'wishlist' %}" class="group rounded-md border border-luxury-line bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
-        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-luxury-grey transition group-hover:bg-luxury-black group-hover:text-white">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-        </div>
-        <h3 class="font-display text-lg">{% trans "Wishlist" %}</h3>
-        <p class="mt-1 text-sm text-luxury-mid">{% trans "Your saved favourites." %}</p>
+      <a href="{% url 'wishlist' %}" class="field-tone flex min-h-36 flex-col justify-between p-5 hover:underline" style="--field:#ff8fc0;--ink:#000000">
+        <h3 class="font-display text-xl leading-none md:text-3xl">{% trans "Wishlist" %}</h3>
+        <p class="mt-3">{% trans "Your saved favourites." %}</p>
       </a>
 
-      <a href="{% url 'profile' %}" class="group rounded-md border border-luxury-line bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
-        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-luxury-grey transition group-hover:bg-luxury-black group-hover:text-white">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-        </div>
-        <h3 class="font-display text-lg">{% trans "Profile" %}</h3>
-        <p class="mt-1 text-sm text-luxury-mid">{% trans "Update your personal details." %}</p>
+      <a href="{% url 'profile' %}" class="field-tone flex min-h-36 flex-col justify-between p-5 hover:underline" style="--field:#5cc8f2;--ink:#000000">
+        <h3 class="font-display text-xl leading-none md:text-3xl">{% trans "Profile" %}</h3>
+        <p class="mt-3">{% trans "Update your personal details." %}</p>
       </a>
 
-      <a href="{% url 'catalog' %}" class="group rounded-md border border-luxury-line bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
-        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-luxury-grey transition group-hover:bg-luxury-black group-hover:text-white">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3A1 1 0 005.4 17H17M17 17a2 2 0 100 4 2 2 0 000-4zM9 19a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-        </div>
-        <h3 class="font-display text-lg">{% trans "Continue Shopping" %}</h3>
-        <p class="mt-1 text-sm text-luxury-mid">{% trans "Explore the latest arrivals." %}</p>
+      <a href="{% url 'catalog' %}" class="field-tone flex min-h-36 flex-col justify-between p-5 hover:underline" style="--field:#d9142c;--ink:#ffffff">
+        <h3 class="font-display text-xl leading-none md:text-3xl">{% trans "Continue Shopping" %}</h3>
+        <p class="mt-3">{% trans "Explore the latest arrivals." %}</p>
       </a>
 
-      <a href="{% url 'cart' %}" class="group rounded-md border border-luxury-line bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
-        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-luxury-grey transition group-hover:bg-luxury-black group-hover:text-white">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 10-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-        </div>
-        <h3 class="font-display text-lg">{% trans "My Cart" %}</h3>
-        <p class="mt-1 text-sm text-luxury-mid">{% trans "Review items ready for checkout." %}</p>
+      <a href="{% url 'cart' %}" class="field-tone flex min-h-36 flex-col justify-between p-5 hover:underline" style="--field:#00664d;--ink:#ffffff">
+        <h3 class="font-display text-xl leading-none md:text-3xl">{% trans "My Cart" %}</h3>
+        <p class="mt-3">{% trans "Review items ready for checkout." %}</p>
       </a>
 
-      <a href="{% url 'contact' %}" class="group rounded-md border border-luxury-line bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-xl">
-        <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-luxury-grey transition group-hover:bg-luxury-black group-hover:text-white">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 10c0 3.866-3.582 7-8 7a8.8 8.8 0 01-4-.93L3 17l1.13-3.39A6.8 6.8 0 013 10c0-3.866 3.582-7 8-7s7 3.134 7 7z"/></svg>
-        </div>
-        <h3 class="font-display text-lg">{% trans "Support" %}</h3>
-        <p class="mt-1 text-sm text-luxury-mid">{% trans "We're here to help." %}</p>
+      <a href="{% url 'contact' %}" class="field-tone flex min-h-36 flex-col justify-between p-5 hover:underline" style="--field:#6b1fc2;--ink:#ffffff">
+        <h3 class="font-display text-xl leading-none md:text-3xl">{% trans "Support" %}</h3>
+        <p class="mt-3">{% trans "We're here to help." %}</p>
       </a>
     </div>
   </div>

@@ -1,21 +1,13 @@
 {% load i18n currency_tags %}
-<article class="product-card">
-  <a href="{% url 'product_detail' product.slug %}" class="block">
-    <span class="product-card__media">
-      {% with photo=product.images.all.0 %}
-      {% if photo %}
-      <img src="{{ photo.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async" class="product-card__img{% if not photo.is_cutout %} product-card__img--studio{% endif %}">
-      {% else %}
-      <span class="photo-soon">{% trans "Photo coming soon" %}</span>
-      {% endif %}
-      {% endwith %}
-      {% if product.discount_percent > 0 %}<span class="absolute left-2 top-2 rounded-sm bg-brand px-2 py-1 text-sm font-bold leading-none text-white">-{{ product.discount_percent }}%</span>{% endif %}
-    </span>
-    <span class="product-card__title mt-3 block font-semibold leading-snug">{{ product.name }}</span>
-  </a>
-  <p class="mt-1">
-    {{ product.discounted_price|convert_price:request }}
-    {% if product.discount_percent > 0 %}<s class="ml-1 text-luxury-mid">{{ product.price_gnf|convert_price:request }}</s>{% endif %}
-  </p>
-  {% if not product.in_stock %}<p class="text-sm text-luxury-mid">{% trans "Available on request" %}</p>{% endif %}
-</article>
+{% with photo=product.images.all.0 %}
+<a href="{% url 'product_detail' product.slug %}" class="tile field-tone{% if product.field == '#ffffff' or photo and not photo.cutout_url %} tile--plain{% endif %}{% if not photo %} tile--type{% endif %}" style="{% if photo and not photo.cutout_url %}--field:#ffffff;--ink:#000000{% else %}--field:{{ product.field }};--ink:{{ product.ink }}{% endif %}">
+  <span class="tile__name">{{ product.colour_name }}</span>
+  {% if photo %}
+  <span class="tile__photo{% if not photo.cutout_url %} tile__photo--plain{% endif %}"><img src="{{ photo.cutout_url|default:photo.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async"></span>
+  {% endif %}
+  <span class="tile__foot flex flex-wrap items-end justify-between gap-x-3 text-sm leading-tight md:text-base">
+    <span>{{ product.model_name }}{% if not photo %}<br>{% trans "Photo coming soon" %}{% elif not product.in_stock %}<br>{% trans "Available on request" %}{% endif %}</span>
+    <span class="font-bold">{% if product.discount_percent > 0 %}<s class="font-normal">{{ product.price_gnf|convert_price:request }}</s> {% endif %}{{ product.discounted_price|convert_price:request }}</span>
+  </span>
+</a>
+{% endwith %}

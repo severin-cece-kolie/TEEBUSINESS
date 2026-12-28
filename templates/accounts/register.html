@@ -49,8 +49,8 @@
   <button type="submit" class="btn w-full">{% trans "Sign Up" %}</button>
 </form>
 
-<div class="mt-5 text-center text-sm font-medium text-brand">
+<div class="mt-5 text-center text-sm font-medium">
   {% trans "Already have an account?" %}
-  <a href="{% url 'login' %}" class="underline underline-offset-2 transition hover:text-brand-dark">{% trans "Sign in" %}</a>
+  <a href="{% url 'login' %}" class="underline underline-offset-2">{% trans "Sign in" %}</a>
 </div>
 {% endblock %}

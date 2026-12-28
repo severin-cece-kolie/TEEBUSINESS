@@ -49,15 +49,16 @@
   --color-gray-600: #4b5563;
   --color-gray-800: #1f2937;
 
-  /* Brand tokens, taken from the logo: crimson mark, charcoal slab wordmark. */
-  --color-luxury-black: #242424;
-  --color-luxury-grey: #eef0f1;
-  --color-luxury-mid: #5b6064;
-  --color-luxury-line: #d8dcde;
+  /* Neutrals stay pure: colour comes from the product fields (shop/showcase.py). */
+  --color-luxury-black: #000000;
+  --color-luxury-grey: #f1f1f1;
+  --color-luxury-mid: #565656;
+  --color-luxury-line: #d9d9d9;
   --color-brand: #981628;
   --color-brand-dark: #74101e;
+  --color-sun: #ffc21a;
 
-  --font-display: "Bitter", Rockwell, Georgia, serif;
+  --font-display: "Anybody", "Arial Black", sans-serif;
   --font-body: "Hanken Grotesk", system-ui, sans-serif;
 
   --radius-sm: 0.125rem;
@@ -66,19 +67,21 @@
 }
 
 @font-face {
-  font-family: "Bitter";
-  font-style: italic;
+  font-family: "Anybody";
+  font-style: normal;
   font-weight: 100 900;
+  font-stretch: 50% 150%;
   font-display: swap;
-  src: url("../fonts/bitter-latin-wght-italic.woff2") format("woff2");
+  src: url("../fonts/anybody-latin-standard-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Bitter";
-  font-style: italic;
+  font-family: "Anybody";
+  font-style: normal;
   font-weight: 100 900;
+  font-stretch: 50% 150%;
   font-display: swap;
-  src: url("../fonts/bitter-latin-ext-wght-italic.woff2") format("woff2");
+  src: url("../fonts/anybody-latin-ext-standard-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
 }
 @font-face {
@@ -99,12 +102,13 @@
 }
 
 @layer components {
-  /* The display face is only ever used the way the logo uses it: heavy italic slab. */
+  /* Anybody has a width axis: display type is always heavy, and gets wider
+     or narrower instead of bolder or lighter. */
   .font-display {
     font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 800;
-    letter-spacing: -0.015em;
+    font-weight: 850;
+    font-stretch: 110%;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -116,15 +120,14 @@
     min-height: 3rem;
     padding: 0.7rem 1.5rem;
     border: 1px solid transparent;
-    border-radius: 6px;
-    background: var(--color-brand);
-    color: #fff;
-    font-weight: 650;
+    border-radius: 12px;
+    background: var(--ink, #000);
+    color: var(--field, #fff);
+    font-weight: 700;
     line-height: 1.25;
     text-align: center;
-    transition: background-color 150ms ease, border-color 150ms ease;
-  }
-  .btn:hover { background: var(--color-brand-dark); }
+      }
+  .btn:hover { text-decoration: underline; text-underline-offset: 0.25em; }
   .btn:disabled { cursor: not-allowed; opacity: 0.45; }
 
   .btn-outline {
@@ -132,14 +135,14 @@
     border-color: currentColor;
     color: var(--color-luxury-black);
   }
-  .btn-outline:hover { background: var(--color-luxury-black); border-color: var(--color-luxury-black); color: #fff; }
+  .btn-outline:hover { background: var(--color-luxury-black); border-color: var(--color-luxury-black); color: #fff; text-decoration: none; }
 
   .field {
     width: 100%;
     min-height: 3rem;
     padding: 0.65rem 0.9rem;
-    border: 1px solid #a5abaf;
-    border-radius: 6px;
+    border: 1.5px solid #8a8a8a;
+    border-radius: 12px;
     background: #fff;
     color: var(--color-luxury-black);
     font-size: 1rem;
@@ -148,7 +151,7 @@
   .field-label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 600; }
 
   .text-link { font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
-  .text-link:hover { color: var(--color-brand); }
+  .text-link:hover { text-decoration-thickness: 3px; }
 
   .menu-item { display: block; width: 100%; padding: 0.65rem 1rem; text-align: left; font-size: 0.95rem; }
   .menu-item:hover { background: var(--color-luxury-grey); }
@@ -169,7 +172,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-brand);
+    outline: 3px solid currentColor;
     outline-offset: 2px;
   }
 

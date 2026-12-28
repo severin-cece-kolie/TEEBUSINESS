@@ -2,7 +2,10 @@ from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils.text import slugify
 
+from .showcase import DEFAULT_FIELD, FIELDS, cutout_url, split_name
+
 IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif']
+
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
@@ -37,6 +40,23 @@ class ProductQuerySet(models.QuerySet):
 
 
 class Product(models.Model):
+    # Storefront presentation (see shop.showcase).
+    @property
+    def field(self):
+        return FIELDS.get(self.name, DEFAULT_FIELD)[0]
+
+    @property
+    def ink(self):
+        return FIELDS.get(self.name, DEFAULT_FIELD)[1]
+
+    @property
+    def model_name(self):
+        return split_name(self.name)[0]
+
+    @property
+    def colour_name(self):
+        return split_name(self.name)[1]
+
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, null=True, blank=True)
     description = models.TextField(blank=True)
@@ -93,6 +113,11 @@ class ProductImage(models.Model):
 
     class Meta:
         ordering = ['order']
+
+    @property
+    def cutout_url(self):
+        """Transparent version of this photo, or '' when there is none."""
+        return cutout_url(self.image.name)
 
     @property
     def is_cutout(self):
