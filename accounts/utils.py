@@ -3,12 +3,14 @@ Utility functions for OTP generation, verification, and email sending.
 """
 
 import hashlib
+import ipaddress
 import logging
-import random
+import secrets
 import string
 from types import SimpleNamespace
 from datetime import timedelta
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from django.core.cache import cache
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
@@ -35,7 +37,7 @@ def generate_otp(user, purpose='email_verification', expiration_minutes=None):
     nothing is written to the database. Returns a lightweight object carrying the
     plaintext code (with a ``.code`` attribute) so the email template is unchanged.
     """
-    code = ''.join(random.choices(string.digits, k=6))
+    code = ''.join(secrets.choice(string.digits) for _ in range(6))
     ttl = int(expiration_minutes or settings.OTP_EXPIRATION_MINUTES) * 60
     cache.set(_otp_cache_key(user, purpose),
               {'hash': _hash_otp(user, code), 'attempts': 0}, ttl)
@@ -54,7 +56,7 @@ def verify_otp(user, code, purpose='email_verification'):
     if data.get('attempts', 0) >= OTP_MAX_ATTEMPTS:
         cache.delete(key)
         return False, 'Trop de tentatives. Veuillez demander un nouveau code.'
-    if _hash_otp(user, str(code).strip()) == data.get('hash'):
+    if constant_time_compare(_hash_otp(user, str(code).strip()), data.get('hash')):
         cache.delete(key)  # one-time use
         log_security_event(user, 'otp_verified', None, {'purpose': purpose})
         return True, 'ok'
@@ -134,22 +136,21 @@ def send_otp_email(user, otp, request=None):
 
 def get_client_ip(request):
     """
-    Get the real client IP, honouring Cloudflare and reverse proxies.
+    Return the client IP as reported by a proxy we trust, never by the visitor.
 
-    Order of precedence:
-      1. CF-Connecting-IP  (set by Cloudflare — the true visitor IP)
-      2. X-Forwarded-For   (first hop in the chain)
-      3. REMOTE_ADDR       (direct connection)
+    Only the LAST hop of X-Forwarded-For is written by our own proxy; anything
+    before it is supplied by the client and would let an attacker dodge every
+    IP-based limit. Hosts that expose the visitor IP in a dedicated header
+    (Render/Cloudflare: HTTP_CF_CONNECTING_IP) set CLIENT_IP_HEADER.
     """
-    cf_ip = request.META.get('HTTP_CF_CONNECTING_IP')
-    if cf_ip:
-        return cf_ip.strip()
-
-    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-    if x_forwarded_for:
-        return x_forwarded_for.split(',')[0].strip()
-
-    return request.META.get('REMOTE_ADDR')
+    header = getattr(settings, 'CLIENT_IP_HEADER', '') or 'HTTP_X_FORWARDED_FOR'
+    for raw in (request.META.get(header, ''), request.META.get('REMOTE_ADDR', '')):
+        candidate = raw.split(',')[-1].strip()
+        try:
+            return str(ipaddress.ip_address(candidate))
+        except ValueError:
+            continue
+    return None
 
 
 def log_security_event(user, event_type, request=None, details=None):

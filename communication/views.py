@@ -4,6 +4,9 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext as _
+
+from accounts.ratelimit import rate_limit
 
 from .models import NewsletterSubscriber
 from .notifications import send_subscription_welcome
@@ -18,6 +21,7 @@ def _err(message, code=400):
 
 
 @require_POST
+@rate_limit('newsletter', max_attempts=10, window_minutes=60)
 def newsletter_subscribe(request):
     """
     Subscribe a visitor from the footer form (JSON API).
@@ -28,21 +32,26 @@ def newsletter_subscribe(request):
     try:
         data = json.loads(request.body or '{}')
     except json.JSONDecodeError:
-        return _err('Invalid request format.')
+        return _err(_('Invalid request format.'))
+    if not isinstance(data, dict):
+        return _err(_('Invalid request format.'))
 
-    email = (data.get('email') or '').strip().lower()
-    phone = (data.get('phone') or '').strip()
-    source = (data.get('source') or 'website').strip()[:20] or 'website'
+    email = str(data.get('email') or '').strip().lower()
+    phone = str(data.get('phone') or '').strip()
+    source = str(data.get('source') or 'website').strip()[:20] or 'website'
 
     if not email and not phone:
-        return _err('Please enter your email or phone number.')
+        return _err(_('Please enter your email or phone number.'))
 
     # Validate the email format when one is supplied.
     if email:
         try:
             validate_email(email)
         except ValidationError:
-            return _err('Please enter a valid email address.')
+            return _err(_('Please enter a valid email address.'))
+
+    if len(phone) > 20:
+        return _err(_('Please enter a valid phone number.'))
 
     # ----- Duplicate handling (case-insensitive) -----
     existing = None
@@ -53,7 +62,7 @@ def newsletter_subscribe(request):
 
     if existing is not None:
         if existing.status == 'active':
-            return _ok('You’re already on the list — thank you!')
+            return _ok(_('You’re already on the list — thank you!'))
         existing.status = 'active'
         existing.source = source
         if email and not existing.email:
@@ -61,7 +70,7 @@ def newsletter_subscribe(request):
         if phone and not existing.phone_number:
             existing.phone_number = phone
         existing.save()
-        return _ok('Welcome back — your subscription is active again.')
+        return _ok(_('Welcome back — your subscription is active again.'))
 
     # ----- Create a new subscriber -----
     subscriber = NewsletterSubscriber.objects.create(
@@ -79,4 +88,4 @@ def newsletter_subscribe(request):
         except Exception:
             pass
 
-    return _ok('Thank you for subscribing — check your inbox for new drops!')
+    return _ok(_('Thank you for subscribing — check your inbox for new drops!'))

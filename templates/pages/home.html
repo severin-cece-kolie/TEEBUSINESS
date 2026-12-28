@@ -1,98 +1,116 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n currency_tags %}
 
-{% block title %}TEEBUSINESS — Premium Footwear{% endblock %}
+{% block title %}TEEBUSINESS — {% trans "Slides and clogs in Conakry" %}{% endblock %}
 
 {% block content %}
-<!-- Hero -->
-<section class="relative overflow-hidden bg-luxury-black text-white">
-  <img src="{% static 'assets/images/background1.jpg' %}" alt="" aria-hidden="true"
-       fetchpriority="high" decoding="async"
-       class="absolute inset-0 h-full w-full object-cover object-center opacity-70">
-  <div class="absolute inset-0 bg-gradient-to-r from-luxury-black via-luxury-black/80 to-luxury-black/30"></div>
-  <div class="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">
-    <div class="w-full lg:w-3/5">
-      <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.35em] text-white/60">{% trans "New Season · 2026" %}</p>
-      <h1 class="font-barlow text-4xl font-black uppercase leading-[1.05] tracking-tight md:text-5xl">
-        {% trans "Curated footwear," %}<br>{% trans "elevated service." %}
-      </h1>
-      <p class="mt-5 max-w-md text-base leading-7 text-white/70">
-        {% trans "Discover premium silhouettes and limited releases — handpicked for the TEEBUSINESS community." %}
-      </p>
-      <a href="{% url 'catalog' %}" class="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-luxury-black transition hover:bg-white/90">
-        {% trans "Shop the collection" %}
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- New Arrivals -->
-{% if new_products %}
-<section class="bg-white py-14 md:py-20">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="mb-8 flex items-end justify-between md:mb-10">
-      <div>
-        <p class="mb-1 text-[11px] font-bold uppercase tracking-[0.25em] text-luxury-mid">{% trans "Just in" %}</p>
-        <h2 class="font-barlow text-2xl font-black uppercase tracking-tight md:text-3xl">{% trans "New Arrivals" %}</h2>
+<!-- Colour picker -->
+{% if hero_pairs %}
+{{ hero_pairs|json_script:"hero-pairs" }}
+{% with first=hero_pairs.0 %}
+<section class="picker" x-data="colourPicker()" style="background-color: {{ first.tint }}" :style="{ backgroundColor: pair.tint }">
+  <div class="picker__grid mx-auto max-w-7xl px-4 pb-6 pt-8 sm:px-6 lg:px-8 lg:pb-10 lg:pt-10">
+    <div class="picker__copy">
+      <h1 class="font-display text-[clamp(2.6rem,6.4vw,5.25rem)] leading-[0.95]">{% trans "Pick your colour." %}</h1>
+      <p class="mt-4 max-w-md text-lg">{% trans "Slides and clogs delivered in Conakry and across Guinea. You can pay on delivery." %}</p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href="{{ first.url }}" :href="pair.url" class="btn">{% trans "See this pair" %}</a>
+        <a href="{% url 'catalog' %}" class="text-link">{% trans "Browse the whole shop" %}</a>
       </div>
-      <a href="{% url 'catalog' %}" class="hidden text-xs font-bold uppercase tracking-widest text-luxury-mid transition hover:text-luxury-black sm:block">{% trans "View all" %}</a>
+      <p class="mt-6" aria-live="polite"><span class="font-semibold" x-text="pair.name">{{ first.name }}</span><br><span x-text="pair.price">{{ first.price }}</span></p>
     </div>
-    <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 md:gap-x-6 md:gap-y-10">
-      {% for product in new_products %}{% include 'includes/product_card.html' %}{% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-<!-- Best Sellers -->
-{% if best_sellers %}
-<section class="bg-luxury-grey/40 py-14 md:py-20">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="mb-8 flex items-end justify-between md:mb-10">
-      <div>
-        <p class="mb-1 text-[11px] font-bold uppercase tracking-[0.25em] text-luxury-mid">{% trans "Most wanted" %}</p>
-        <h2 class="font-barlow text-2xl font-black uppercase tracking-tight md:text-3xl">{% trans "Best Sellers" %}</h2>
-      </div>
-      <a href="{% url 'catalog' %}" class="hidden text-xs font-bold uppercase tracking-widest text-luxury-mid transition hover:text-luxury-black sm:block">{% trans "View all" %}</a>
-    </div>
-    <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 md:gap-x-6 md:gap-y-10">
-      {% for product in best_sellers %}{% include 'includes/product_card.html' %}{% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-<!-- All Products -->
-{% if all_products %}
-<section id="all-products" class="scroll-mt-24 bg-white py-14 md:py-20">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="mb-8 flex items-end justify-between md:mb-10">
-      <div>
-        <p class="mb-1 text-[11px] font-bold uppercase tracking-[0.25em] text-luxury-mid">{% trans "The full collection" %}</p>
-        <h2 class="font-barlow text-2xl font-black uppercase tracking-tight md:text-3xl">{% trans "All Products" %}</h2>
-      </div>
-      <a href="{% url 'catalog' %}" class="hidden text-xs font-bold uppercase tracking-widest text-luxury-mid transition hover:text-luxury-black sm:block">{% trans "Open shop" %}</a>
-    </div>
-    <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 md:gap-x-6 md:gap-y-10">
-      {% for product in all_products %}{% include 'includes/product_card.html' %}{% endfor %}
-    </div>
-    {% include 'includes/pagination.html' with page=all_products page_range=page_range anchor='all-products' %}
-  </div>
-</section>
-{% endif %}
-
-<!-- Brands -->
-{% if brands %}
-<section class="border-t border-luxury-line bg-white py-12 md:py-16">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <p class="mb-8 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-luxury-mid">{% trans "Brands we carry" %}</p>
-    <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 md:gap-x-16">
-      {% for brand in brands %}
-      <span class="font-barlow text-base font-bold uppercase tracking-[0.15em] text-luxury-mid transition hover:text-luxury-black md:text-lg">{{ brand.name }}</span>
+    <a class="picker__shoe" href="{{ first.url }}" :href="pair.url" tabindex="-1" aria-hidden="true">
+      <img x-ref="shoe" src="{{ first.image }}" :src="pair.image" alt="" fetchpriority="high" class="on-tint" @animationend="$el.classList.remove('is-entering')">
+    </a>
+    <div class="picker__rail" role="group" aria-label="{% trans 'Colours' %}">
+      {% for pair in hero_pairs %}
+      <button type="button" class="picker__swatch" style="background-color: {{ pair.tint }}" @click="choose({{ forloop.counter0 }})" :aria-pressed="current === {{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ pair.name }}">
+        <img src="{{ pair.image }}" alt="" class="on-tint">
+      </button>
       {% endfor %}
     </div>
   </div>
 </section>
+{% endwith %}
+{% else %}
+{% trans "Pick your colour." as title %}
+{% include 'includes/page_hero.html' %}
 {% endif %}
+
+<!-- The two families -->
+{% if categories %}
+<section class="mx-auto grid max-w-7xl gap-4 px-4 pt-12 sm:px-6 md:grid-cols-2 md:gap-6 md:pt-20 lg:px-8">
+  {% for category in categories %}
+  <a href="{% url 'catalog' %}?category={{ category.slug|urlencode }}" class="group flex items-center justify-between gap-4 overflow-hidden rounded-lg bg-luxury-grey pl-6 md:pl-8">
+    <span class="py-8">
+      <span class="block font-display text-2xl leading-tight group-hover:text-brand md:text-3xl">{{ category.name|title }}</span>
+      <span class="mt-2 block text-luxury-mid">{% blocktrans count n=category.product_count %}{{ n }} colour{% plural %}{{ n }} colours{% endblocktrans %}<br>{% trans "from" %} {{ category.min_price|convert_price:request }}</span>
+    </span>
+    {% with photo=category.cover.images.all.0 %}{% if photo %}<img src="{{ photo.image.url }}" alt="" loading="lazy" class="on-tint h-44 w-1/2 object-contain p-3 md:h-60">{% endif %}{% endwith %}
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if best_sellers %}
+<section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 md:pt-20 lg:px-8">
+  <h2 class="mb-6 font-display text-3xl md:text-4xl">{% trans "Best Sellers" %}</h2>
+  <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+    {% for product in best_sellers %}{% include 'includes/product_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- All products -->
+{% if all_products %}
+<section id="all-products" class="mx-auto max-w-7xl scroll-mt-16 px-4 py-12 sm:px-6 md:py-20 lg:px-8">
+  <div class="mb-6 flex items-baseline justify-between gap-4 md:mb-8">
+    <h2 class="font-display text-3xl md:text-4xl">{% trans "In the shop" %}</h2>
+    <a href="{% url 'catalog' %}" class="shrink-0 text-link">{% trans "Filter" %}</a>
+  </div>
+  <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4">
+    {% for product in all_products %}{% include 'includes/product_card.html' %}{% endfor %}
+  </div>
+  {% include 'includes/pagination.html' with page=all_products page_range=page_range anchor='all-products' %}
+</section>
+{% endif %}
+
+<!-- Delivery and sizing -->
+<section class="grid bg-luxury-grey lg:grid-cols-2">
+  <img src="{% static 'assets/images/background1.jpg' %}" alt="" loading="lazy" width="1376" height="768" class="h-64 w-full object-cover sm:h-96 lg:h-full">
+  <div class="px-4 py-12 sm:px-6 md:py-20 lg:max-w-2xl lg:px-16">
+    <h2 class="font-display text-3xl md:text-4xl">{% trans "Delivered to your door" %}</h2>
+    <table class="mt-6 w-full text-left">
+      <caption class="sr-only">{% trans "Shipping costs" %}</caption>
+      <tbody>
+        {% for zone in shipping_zones %}
+        <tr class="border-b border-luxury-line"><th scope="row" class="py-3 pr-4 font-medium">{{ zone.label }}</th><td class="py-3 text-right font-semibold tabular-nums">{{ zone.gnf|convert_price:request }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <h3 class="mt-10 text-lg font-bold">{% trans "Unsure about your size?" %}</h3>
+    <p class="mt-1 text-luxury-mid">{% trans "We stock EU 38 to 48. Tell us what you usually wear and we will advise you before you order." %}</p>
+    <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline mt-5">{% trans "Ask on WhatsApp" %}</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function colourPicker() {
+    const pairs = JSON.parse(document.getElementById('hero-pairs').textContent);
+    return {
+      pairs, current: 0,
+      get pair() { return this.pairs[this.current]; },
+      choose(i) {
+        if (i === this.current) return;
+        this.current = i;
+        const shoe = this.$refs.shoe;
+        shoe.classList.remove('is-entering');
+        void shoe.offsetWidth; // restart the animation
+        shoe.classList.add('is-entering');
+      },
+    };
+  }
+</script>
 {% endblock %}

@@ -9,17 +9,17 @@ There is no project README. Treat this file and the code as the source of truth;
 ## Tech stack
 
 - Python 3 / Django 5.2 (`requirements.txt` pins Django `<6.0`)
-- SQLite with a custom UUID-based `accounts.User`
+- SQLite by default, PostgreSQL through `DATABASE_URL`, with a custom UUID-based `accounts.User`
 - Django templates, Tailwind utility classes, small amounts of custom CSS, and Alpine.js
-- Tailwind v4 is compiled locally; Alpine remains loaded from jsDelivr in the storefront base template
+- Tailwind v4 is compiled locally; Alpine, Chart.js and the fonts are self-hosted in `static/` (the CSP allows no third-party host)
 - WhiteNoise for production static files
 - Django Unfold and django-import-export for admin UX and CSV/XLSX/JSON exports
 - ReportLab for admin PDF exports; printable order invoices are HTML
 - Brevo HTTPS API, SMTP, or console email behind a logging/retry backend
-- Pillow is used for product image optimization, but is not currently declared in `requirements.txt`
+- Pillow is used for product image optimization
 - Twilio and Celery/Redis are optional and not active dependencies
 
-No formatter, linter, type checker, CI workflow, or automated deployment script was found. Node is used only for the Tailwind build workflow.
+No formatter, linter, type checker, or CI workflow was found. `render.yaml` and `build.sh` describe a Render deployment. Node is used only for the Tailwind build workflow.
 
 ## Repository layout
 
@@ -70,17 +70,18 @@ Confirmed validation commands:
 .venv/bin/python manage.py collectstatic --dry-run --noinput
 ```
 
-`manage.py test` currently discovers zero tests; a passing result only confirms Django system checks.
+Tests live in `tests/` (security and shop/checkout flows). They run on SQLite, or on PostgreSQL with `DATABASE_URL`.
 
 Confirmed project commands:
 
 ```bash
 .venv/bin/python manage.py seed_catalog
+.venv/bin/python manage.py attach_catalog_images --dry-run
 .venv/bin/python manage.py optimize_images --dry-run
 .venv/bin/python manage.py email_diag
 ```
 
-- `seed_catalog` is idempotent but writes catalog rows.
+- `seed_catalog` is idempotent but writes catalog rows. `attach_catalog_images` links the photos already in `media/products/` to them, also idempotently.
 - Run `optimize_images --dry-run` first; without it, files under `media/` are replaced.
 - `email_diag RECIPIENT` sends an actual email when a real provider is configured.
 - `seed_production.py` deletes existing catalog data before recreating it; never run it without explicit authorization.
@@ -99,8 +100,8 @@ Confirmed project commands:
 
 ## UI/UX conventions
 
-- `templates/base.html` is the storefront shell; `templates/base_auth.html` is the glassmorphism authentication shell.
-- The current visual system uses Inter/Barlow, cream/white surfaces, near-black text, `luxury-*` Tailwind tokens, restrained red branding, rounded panels, and responsive utility classes.
+- `templates/base.html` is the storefront shell; `templates/base_auth.html` is the split-screen authentication shell.
+- The visual system comes from the logo: crimson `brand` (#981628), charcoal text, cool grey surfaces, Bitter italic for display (`font-display`), Hanken Grotesk for text, and the `.btn`, `.btn-outline`, `.field` component classes. Headings use sentence case; avoid small labels above headings. The home colour picker (`pages/hero.py`) is the signature element.
 - Reuse `templates/includes/` components such as product cards, heroes, pagination, social links, newsletter, notifications, and WhatsApp UI.
 - Alpine powers menus, modals, checkout interactions, toast notifications, and AJAX add-to-cart. Preserve non-JavaScript form fallbacks where they exist.
 - `static/css/premium.css` contains active custom storefront styles. The audited legacy `static/styles/`, browser currency helper, Tailwind v3 input/config, and unused favicon variants were removed.
@@ -120,7 +121,7 @@ Confirmed project commands:
 
 ## Database and migrations
 
-- SQLite is the only configured database. `db.sqlite3` is ignored by policy but is already tracked in this repository; do not modify or commit its contents unless explicitly requested.
+- SQLite is the default database; `DATABASE_URL` selects PostgreSQL. `db.sqlite3` is ignored by policy but is already tracked in this repository; do not modify or commit its contents unless explicitly requested.
 - Never edit an applied migration. Change models, create a new migration, inspect it, then run:
 
 ```bash
@@ -148,6 +149,7 @@ Confirmed project commands:
 - `settings_parts/base.py` is the only settings module that loads the repository `.env` and defines environment helpers. Local development expects `DEBUG=True`, console email, `SITE_URL=http://localhost:8000`, no SSL redirect, and no proxy SSL header.
 - Django `runserver` serves HTTP only. Open `http://127.0.0.1:8000/`; `https://...` produces `ERR_SSL_PROTOCOL_ERROR`.
 - Production targets PythonAnywhere through WSGI, with `DEBUG=False`, WhiteNoise, HTTPS/proxy settings, trusted origins, secure cookies/HSTS, and Brevo favored because free-tier outbound SMTP may be blocked.
+- `render.yaml` runs one gunicorn process with threads on purpose: OTP codes and rate limits live in the process-local cache. Use a shared cache before adding workers.
 - Product alerts run synchronously. `communication/tasks.py` is a Celery-shaped stub, not an active queue.
 - No confirmed production release checklist or automated deployment workflow exists. Do not claim deployment success from local checks.
 
@@ -155,7 +157,7 @@ Confirmed project commands:
 
 - Review `git diff` and ensure unrelated user changes, tracked data, media, and logs were not altered.
 - Run `.venv/bin/python manage.py check`.
-- Run relevant tests; also state that the current suite has zero discovered tests if no tests were added.
+- Run relevant tests; state what the suite does not cover.
 - For model changes, create/review migrations and run `makemigrations --check --dry-run`.
 - For template/UI changes, verify the active template origin and manually exercise affected desktop/mobile, form, CSRF, and no-JS behavior.
 - For cart/order changes, test multiple sizes, stock limits, totals, guest/authenticated checkout, stock deduction, and invoice rendering.
@@ -169,6 +171,6 @@ Confirmed project commands:
 - Preserve existing user changes in the worktree; this repository is commonly dirty.
 - Do not modify `.env`, databases, uploaded media, generated assets, or production-facing data without explicit task scope.
 - Do not run destructive seeds, real email/SMS sends, bulk admin operations, or image rewrites as validation.
-- Add tests for changed business behavior where practical; never describe the empty current suite as meaningful coverage.
+- Add tests for changed business behavior where practical.
 - Call out uncertain or unverified behavior explicitly, especially around deployment.
 - Before finishing, report exactly what was changed, what was validated, and any checks that could not be performed.

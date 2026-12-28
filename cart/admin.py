@@ -30,6 +30,18 @@ class OrderItemInline(TabularInline):
         return False
 
 
+class PaymentInline(TabularInline):
+    """Read-only payment journal: rows are only ever written by the checkout."""
+    model = Payment
+    extra = 0
+    fields = ('provider', 'status', 'amount', 'currency', 'transaction_id', 'created_at')
+    readonly_fields = fields
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 class OrderResource(resources.ModelResource):
     class Meta:
         model = Order

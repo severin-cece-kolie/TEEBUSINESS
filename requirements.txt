@@ -8,7 +8,14 @@ python-dotenv>=1.0.0
 # assets are served by the app itself — works on PythonAnywhere even without
 # a Web-tab static mapping.
 whitenoise>=6.6.0
-# gunicorn>=21.2.0  # not needed on PythonAnywhere (it provides the WSGI server)
+gunicorn>=23.0.0  # Render; unused on PythonAnywhere (it provides the WSGI server)
+
+# Product image optimisation (shop.models.ProductImage)
+Pillow>=11.0
+
+# DATABASE_URL support + PostgreSQL driver (Render)
+dj-database-url>=2.2.0
+psycopg[binary]>=3.2.0
 
 # Modern admin theme (Django Unfold) + data export (CSV/XLSX/JSON) + PDF
 django-unfold>=0.82.0
@@ -30,8 +37,7 @@ reportlab>=4.0.0         # PDF export (admin actions)
 # SMS (Optional - Twilio)
 # twilio>=8.10.0
 
-# Database (Optional - for production)
-# psycopg2-binary>=2.9.0  # PostgreSQL
+# Database (Optional)
 # mysqlclient>=2.2.0  # MySQL
 
 # Task Queue (Optional - for production email campaigns)

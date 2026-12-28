@@ -25,12 +25,15 @@ class ProductQuerySet(models.QuerySet):
     def active_listing(self):
         """Active products, ready for grid display (used by Home AND Shop).
 
-        Ordered (newest first) so pagination is stable/deterministic.
+        Products with a photo come first, then newest first; the final id keeps
+        pagination stable/deterministic.
         """
+        photos = ProductImage.objects.filter(product=models.OuterRef('pk'))
         return (self.filter(is_active=True)
+                .annotate(has_photo=models.Exists(photos))
                 .select_related('category', 'brand')
-                .prefetch_related('images')
-                .order_by('-created_at', '-id'))
+                .prefetch_related('images', 'sizes')
+                .order_by('-has_photo', '-created_at', '-id'))
 
 
 class Product(models.Model):
@@ -90,6 +93,15 @@ class ProductImage(models.Model):
 
     class Meta:
         ordering = ['order']
+
+    @property
+    def is_cutout(self):
+        """True for photos shot on pure white (PNG/WebP), which can sit on a tint.
+
+        JPEGs in the catalogue are studio shots with their own grey backdrop and
+        must fill the frame instead.
+        """
+        return not self.image.name.lower().endswith(('.jpg', '.jpeg'))
 
     # Max dimension (px) kept for stored product images — keeps files light
     # without visible quality loss at the sizes the storefront renders.

@@ -2,15 +2,19 @@ from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib import messages
+from django.db.models import Count, Min
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext
 
-from shop.models import Product, Brand
+from cart.shipping import shipping_zones_for_display
+from shop.models import Category, Product
 from shop.pagination import paginate
+from accounts.ratelimit import rate_limit
 from accounts.email_utils import send_contact_form_email
 from .forms import ContactForm
+from .hero import hero_pairs
 
 
 def whatsapp_redirect(request):
@@ -42,23 +46,24 @@ def whatsapp_redirect(request):
 
 def home(request):
     products = Product.objects.active_listing()
-    product_grid = products[:8]
-    new_products = products.filter(is_new=True)[:4]
+    # Only products actually flagged as popular: no invented best sellers.
     best_sellers = products.filter(is_popular=True)[:4]
-    brands = Brand.objects.all()
-
-    if not new_products:
-        new_products = product_grid[:4]
-    if not best_sellers:
-        best_sellers = product_grid[:4]
+    categories = (Category.objects
+                  .filter(products__is_active=True)
+                  .annotate(product_count=Count('products'), min_price=Min('products__price_gnf'))
+                  .order_by('-product_count'))[:2]
+    for category in categories:
+        category.cover = products.filter(
+            category=category, images__order=0, images__image__iendswith='.png').first()
 
     # Full catalogue on Home too — paginated, same products as Shop.
     all_page, all_page_range = paginate(request, products)
 
     return render(request, 'pages/home.html', {
-        'new_products': new_products,
+        'hero_pairs': hero_pairs(request),
+        'categories': categories,
         'best_sellers': best_sellers,
-        'brands': brands,
+        'shipping_zones': shipping_zones_for_display(),
         'all_products': all_page,
         'page_range': all_page_range,
     })
@@ -67,6 +72,7 @@ def about(request):
     return render(request, 'pages/about.html')
 
 
+@rate_limit('contact', max_attempts=5, window_minutes=60)
 def contact(request):
     if request.method == 'POST':
         form = ContactForm(request.POST)

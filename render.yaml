@@ -1,0 +1,49 @@
+# Render Blueprint: one web service + one PostgreSQL database (free plans).
+services:
+  - type: web
+    name: teebusiness
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: claude/hopeful-euler-guu869
+    buildCommand: bash build.sh
+    # One process only: OTP codes and rate limits live in this process's memory.
+    startCommand: gunicorn teebusiness_core.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 60 --access-logfile -
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: teebusiness-db
+          property: connectionString
+      - key: SERVE_MEDIA
+        value: "True"
+      - key: USE_PROXY_SSL_HEADER
+        value: "True"
+      - key: CLIENT_IP_HEADER
+        value: HTTP_CF_CONNECTING_IP
+      # Emails are discarded until a provider is configured. To send them:
+      # EMAIL_BACKEND=brevo plus BREVO_API_KEY and DEFAULT_FROM_EMAIL.
+      - key: EMAIL_BACKEND
+        value: dummy
+      - key: PRODUCT_NOTIFICATIONS_ENABLED
+        value: "False"
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: supportteebusiness@gmail.com
+      - key: DJANGO_SUPERUSER_PASSWORD
+        generateValue: true
+
+databases:
+  - name: teebusiness-db
+    plan: free
+    region: frankfurt
+    databaseName: teebusiness
+    user: teebusiness
+    ipAllowList: []  # private network only

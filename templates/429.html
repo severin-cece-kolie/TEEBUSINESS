@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Too many attempts" %} — TEEBUSINESS{% endblock %}
+{% block content %}
+{% trans "Too many attempts" as title %}{% trans "Contact us" as cta_label %}{% url 'contact' as cta_url %}
+{% include 'includes/page_hero.html' with subtitle=message %}
+{% endblock %}

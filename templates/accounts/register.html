@@ -4,7 +4,7 @@
 {% block title %}{% trans "Sign Up" %} — TEEBUSINESS{% endblock %}
 
 {% block form_panel %}
-<h1 class="mb-7 text-center font-poppins text-3xl font-bold text-auth-red">{% trans "Sign Up" %}</h1>
+<h1 class="mb-7 font-display text-3xl">{% trans "Sign Up" %}</h1>
 
 {% if messages %}
   {% for message in messages %}
@@ -13,7 +13,7 @@
 {% endif %}
 
 {% if form.non_field_errors %}
-  <div class="mb-4 rounded-xl bg-red-50/90 px-4 py-2.5 text-center text-sm text-red-600">
+  <div class="mb-4 rounded-md bg-red-50/90 px-4 py-2.5 text-center text-sm text-red-600">
     {% for error in form.non_field_errors %}{{ error }}{% endfor %}
   </div>
 {% endif %}
@@ -46,11 +46,11 @@
     {% if form.password2.errors %}<p class="mt-1 px-1 text-xs text-red-700 font-medium">{{ form.password2.errors.0 }}</p>{% endif %}
   </div>
 
-  <button type="submit" class="auth-btn">{% trans "Sign Up" %}</button>
+  <button type="submit" class="btn w-full">{% trans "Sign Up" %}</button>
 </form>
 
-<div class="mt-5 text-center text-sm font-medium text-auth-red">
+<div class="mt-5 text-center text-sm font-medium text-brand">
   {% trans "Already have an account?" %}
-  <a href="{% url 'login' %}" class="underline underline-offset-2 transition hover:text-auth-red-dark">{% trans "Sign in" %}</a>
+  <a href="{% url 'login' %}" class="underline underline-offset-2 transition hover:text-brand-dark">{% trans "Sign in" %}</a>
 </div>
 {% endblock %}

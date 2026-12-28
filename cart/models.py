@@ -3,23 +3,24 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Order(models.Model):
     """A persisted customer order, created at checkout."""
 
     STATUS_CHOICES = [
-        ('pending', 'Pending'),
-        ('confirmed', 'Confirmed'),
-        ('processing', 'Processing'),
-        ('shipped', 'Shipped'),
-        ('delivered', 'Delivered'),
-        ('cancelled', 'Cancelled'),
+        ('pending', _('Pending')),
+        ('confirmed', _('Confirmed')),
+        ('processing', _('Processing')),
+        ('shipped', _('Shipped')),
+        ('delivered', _('Delivered')),
+        ('cancelled', _('Cancelled')),
     ]
     PAYMENT_CHOICES = [
         ('mobile_money', 'Mobile Money'),
-        ('card', 'Credit/Debit Card'),
-        ('cod', 'Cash on Delivery'),
+        ('card', _('Credit/Debit Card')),
+        ('cod', _('Cash on Delivery')),
         ('stripe', 'Stripe (carte bancaire)'),
     ]
 
@@ -71,7 +72,7 @@ class Order(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.order_number:
-            self.order_number = f"TEE-{uuid.uuid4().hex[:8].upper()}"
+            self.order_number = f"TEE-{uuid.uuid4().hex[:12].upper()}"
         super().save(*args, **kwargs)
 
     @property

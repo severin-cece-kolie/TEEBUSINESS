@@ -6,7 +6,7 @@
 {% block content %}
 <section class="bg-white py-8 md:py-12" x-data="checkoutWizard()">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-    <h1 class="mb-6 font-barlow text-3xl font-black uppercase tracking-tight md:text-4xl">Commande</h1>
+    <h1 class="mb-6 font-display text-3xl md:text-4xl">Commande</h1>
 
     {% if messages %}
       {% for message in messages %}
@@ -24,7 +24,7 @@
               <span x-show="step <= i + 1" x-text="i + 1"></span>
               <svg x-show="step > i + 1" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
             </span>
-            <span class="hidden text-xs font-bold uppercase tracking-widest sm:block" :class="step >= i + 1 ? 'text-luxury-black' : 'text-luxury-mid'" x-text="label"></span>
+            <span class="hidden text-sm font-semibold sm:block" :class="step >= i + 1 ? 'text-luxury-black' : 'text-luxury-mid'" x-text="label"></span>
           </div>
           <div x-show="i < steps.length - 1" class="mx-3 h-px flex-1 transition" :class="step > i + 1 ? 'bg-green-600' : 'bg-luxury-line'"></div>
         </div>
@@ -38,20 +38,20 @@
         <!-- ===== Step 1: Customer + Shipping ===== -->
         <div x-show="step === 1" x-transition.opacity class="space-y-8">
           <div>
-            <h2 class="mb-4 font-barlow text-lg font-black uppercase tracking-tight">Informations client</h2>
+            <h2 class="mb-4 font-display text-lg">Informations client</h2>
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="sm:col-span-2">
-                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-luxury-mid">Nom complet *</label>
+                <label class="mb-1.5 block text-sm font-semibold text-luxury-mid">Nom complet *</label>
                 <input type="text" name="full_name" x-model="f.full_name" class="ck-input" placeholder="Votre nom complet">
                 <p x-show="e.full_name" x-text="e.full_name" class="ck-err" style="display:none;"></p>
               </div>
               <div>
-                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-luxury-mid">Numéro de téléphone *</label>
+                <label class="mb-1.5 block text-sm font-semibold text-luxury-mid">Numéro de téléphone *</label>
                 <input type="tel" name="phone" x-model="f.phone" class="ck-input" placeholder="620 00 00 00">
                 <p x-show="e.phone" x-text="e.phone" class="ck-err" style="display:none;"></p>
               </div>
               <div>
-                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-luxury-mid">Adresse email *</label>
+                <label class="mb-1.5 block text-sm font-semibold text-luxury-mid">Adresse email *</label>
                 <input type="email" name="email" x-model="f.email" class="ck-input" placeholder="you@example.com">
                 <p x-show="e.email" x-text="e.email" class="ck-err" style="display:none;"></p>
               </div>
@@ -59,19 +59,19 @@
           </div>
 
           <div>
-            <h2 class="mb-4 font-barlow text-lg font-black uppercase tracking-tight">Adresse de livraison</h2>
+            <h2 class="mb-4 font-display text-lg">Adresse de livraison</h2>
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
-                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-luxury-mid">Ville *</label>
+                <label class="mb-1.5 block text-sm font-semibold text-luxury-mid">Ville *</label>
                 <input type="text" name="city" x-model="f.city" class="ck-input" placeholder="Conakry">
                 <p x-show="e.city" x-text="e.city" class="ck-err" style="display:none;"></p>
               </div>
               <div>
-                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-luxury-mid">Quartier / Zone</label>
+                <label class="mb-1.5 block text-sm font-semibold text-luxury-mid">Quartier / Zone</label>
                 <input type="text" name="district" x-model="f.district" class="ck-input" placeholder="Kaloum, Ratoma…">
               </div>
               <div class="sm:col-span-2">
-                <label class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-luxury-mid">Adresse complète *</label>
+                <label class="mb-1.5 block text-sm font-semibold text-luxury-mid">Adresse complète *</label>
                 <textarea name="address" x-model="f.address" rows="3" class="ck-input" placeholder="Rue, immeuble, point de repère…"></textarea>
                 <p x-show="e.address" x-text="e.address" class="ck-err" style="display:none;"></p>
               </div>
@@ -80,10 +80,10 @@
 
           <!-- Zone de livraison -->
           <div>
-            <h2 class="mb-4 font-barlow text-lg font-black uppercase tracking-tight">Zone de livraison</h2>
+            <h2 class="mb-4 font-display text-lg">Zone de livraison</h2>
             <div class="grid gap-3 sm:grid-cols-3">
               {% for z in shipping_zones %}
-              <label class="flex cursor-pointer flex-col gap-1.5 rounded-xl border p-4 transition"
+              <label class="flex cursor-pointer flex-col gap-1.5 rounded-md border p-4 transition"
                      :class="shippingZone === '{{ z.key }}' ? 'border-luxury-black bg-luxury-grey/40' : 'border-luxury-line hover:border-luxury-black'">
                 <span class="flex items-center gap-2">
                   <input type="radio" name="shipping_zone" value="{{ z.key }}" x-model="shippingZone" class="h-4 w-4 accent-black">
@@ -99,10 +99,10 @@
 
         <!-- ===== Step 2: Payment ===== -->
         <div x-show="step === 2" x-transition.opacity style="display:none;">
-          <h2 class="mb-4 font-barlow text-lg font-black uppercase tracking-tight">Mode de paiement</h2>
+          <h2 class="mb-4 font-display text-lg">Mode de paiement</h2>
           <div class="space-y-3">
             {% for value, label in payment_choices %}
-            <label class="flex cursor-pointer items-center gap-4 rounded-xl border p-4 transition"
+            <label class="flex cursor-pointer items-center gap-4 rounded-md border p-4 transition"
                    :class="payment === '{{ value }}' ? 'border-luxury-black bg-luxury-grey/40' : 'border-luxury-line hover:border-luxury-black'">
               <input type="radio" name="payment_method" value="{{ value }}" x-model="payment" class="h-4 w-4 accent-black">
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-luxury-grey">
@@ -123,26 +123,26 @@
 
         <!-- ===== Step 3: Review ===== -->
         <div x-show="step === 3" x-transition.opacity style="display:none;">
-          <h2 class="mb-4 font-barlow text-lg font-black uppercase tracking-tight">Vérification &amp; confirmation</h2>
+          <h2 class="mb-4 font-display text-lg">Vérification &amp; confirmation</h2>
           <div class="space-y-4 text-sm">
-            <div class="rounded-xl border border-luxury-line p-4">
+            <div class="rounded-md border border-luxury-line p-4">
               <div class="mb-2 flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-widest text-luxury-mid">Livraison à</span>
+                <span class="text-sm font-semibold text-luxury-mid">Livraison à</span>
                 <button type="button" @click="step = 1" class="text-xs font-semibold text-luxury-black underline">Modifier</button>
               </div>
               <p class="font-semibold" x-text="f.full_name"></p>
               <p class="text-luxury-mid" x-text="f.phone + ' · ' + f.email"></p>
               <p class="text-luxury-mid" x-text="f.address + ', ' + (f.district ? f.district + ', ' : '') + f.city"></p>
             </div>
-            <div class="flex items-center justify-between rounded-xl border border-luxury-line p-4">
+            <div class="flex items-center justify-between rounded-md border border-luxury-line p-4">
               <div>
-                <span class="block text-xs font-bold uppercase tracking-widest text-luxury-mid">Paiement</span>
+                <span class="block text-sm font-semibold text-luxury-mid">Paiement</span>
                 <span class="font-semibold" x-text="paymentLabel()"></span>
               </div>
               <button type="button" @click="step = 2" class="text-xs font-semibold text-luxury-black underline">Modifier</button>
             </div>
-            <div class="rounded-xl border border-luxury-line p-4">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-luxury-mid">Articles</span>
+            <div class="rounded-md border border-luxury-line p-4">
+              <span class="mb-3 block text-sm font-semibold text-luxury-mid">Articles</span>
               {% for group in groups %}
               <div class="mb-2">
                 <p class="font-semibold">{{ group.product.name }}</p>
@@ -157,17 +157,17 @@
 
         <!-- Nav buttons (stack on mobile so long FR labels never overflow) -->
         <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <button type="button" x-show="step > 1" @click="step--" class="w-full whitespace-nowrap rounded-xl border border-luxury-line px-6 py-3 text-sm font-semibold uppercase tracking-widest transition hover:bg-luxury-grey sm:w-auto" style="display:none;">Retour</button>
-          <a x-show="step === 1" href="{% url 'cart' %}" class="w-full text-center text-sm font-semibold uppercase tracking-widest text-luxury-mid hover:text-luxury-black sm:w-auto">Retour au panier</a>
-          <button type="button" x-show="step < 3" @click="next()" class="w-full whitespace-nowrap rounded-xl bg-luxury-black px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-luxury-black/90 sm:w-auto">Continuer</button>
-          <button type="submit" x-show="step === 3" x-text="submitLabel()" class="w-full whitespace-nowrap rounded-xl bg-luxury-black px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-luxury-black/90 sm:w-auto" style="display:none;">Valider la commande</button>
+          <button type="button" x-show="step > 1" @click="step--" class="w-full whitespace-nowrap rounded-md border border-luxury-line px-6 py-3 text-sm font-semibold transition hover:bg-luxury-grey sm:w-auto" style="display:none;">Retour</button>
+          <a x-show="step === 1" href="{% url 'cart' %}" class="w-full text-center text-sm font-semibold text-luxury-mid hover:text-luxury-black sm:w-auto">Retour au panier</a>
+          <button type="button" x-show="step < 3" @click="next()" class="btn w-full sm:w-auto">Continuer</button>
+          <button type="submit" x-show="step === 3" x-text="submitLabel()" class="btn w-full sm:w-auto" style="display:none;">Valider la commande</button>
         </div>
       </div>
 
       <!-- ===== Order summary (sticky) ===== -->
       <aside class="lg:col-span-1">
-        <div class="sticky top-24 rounded-2xl border border-luxury-line bg-luxury-grey/40 p-6">
-          <h2 class="font-barlow text-lg font-black uppercase tracking-tight">Récapitulatif</h2>
+        <div class="sticky top-24 rounded-lg border border-luxury-line bg-luxury-grey/40 p-6">
+          <h2 class="font-display text-lg">Récapitulatif</h2>
           <div class="mt-4 max-h-56 space-y-3 overflow-auto pr-1">
             {% for group in groups %}{% for line in group.lines %}
             <div class="flex items-start justify-between gap-3 text-sm">
@@ -213,7 +213,7 @@
       zonesGnf: { {% for z in shipping_zones %}"{{ z.key }}": {{ z.gnf }}{% if not forloop.last %}, {% endif %}{% endfor %} },
       subtotalGnf: {{ subtotal_gnf|default:0 }},
       taxGnf: {{ tax_gnf|default:0 }},
-      cur: { rate: {{ currency_js.rate }}, symbol: '{{ currency_js.symbol|escapejs }}', decimals: {{ currency_js.decimals }} },
+      cur: { rate: {{ currency_js.rate }}, symbol: '{{ currency_js.symbol|escapejs }}', decimals: {{ currency_js.decimals }}, after: {{ currency_js.symbol_after|yesno:'true,false' }} },
       f: {
         full_name: '{{ prefill.full_name|escapejs }}',
         phone: '{{ prefill.phone|escapejs }}',
@@ -225,7 +225,8 @@
       e: {},
       money(gnf) {
         const v = gnf * this.cur.rate;
-        return this.cur.symbol + ' ' + v.toLocaleString('fr-FR', { minimumFractionDigits: this.cur.decimals, maximumFractionDigits: this.cur.decimals });
+        const n = v.toLocaleString(this.cur.after ? 'fr-FR' : 'en-US', { minimumFractionDigits: this.cur.decimals, maximumFractionDigits: this.cur.decimals });
+        return this.cur.after ? n + '\u00a0' + this.cur.symbol : this.cur.symbol + n;
       },
       shippingGnf() { return this.zonesGnf[this.shippingZone] || 0; },
       shippingDisplay() { return this.money(this.shippingGnf()); },
@@ -234,7 +235,7 @@
         return { mobile_money: 'Mobile Money', card: 'Carte bancaire', cod: 'Paiement à la livraison', stripe: 'Carte bancaire (Stripe)' }[this.payment] || '';
       },
       submitLabel() {
-        return this.payment === 'stripe' ? 'Payer avec Stripe →' : 'Valider la commande';
+        return this.payment === 'stripe' ? 'Payer avec Stripe' : 'Valider la commande';
       },
       validateStep1() {
         this.e = {};

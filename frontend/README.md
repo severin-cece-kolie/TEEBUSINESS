@@ -8,12 +8,12 @@ removed after a repository-wide dependency audit.
 ## Canonical files
 
 - `frontend/tailwind.css`: hand-authored Tailwind v4 source. It contains source
-  discovery paths, theme tokens, v3 parity defaults, and the small
-  `.btn-luxury`/form compatibility rules.
+  discovery paths, theme tokens, `@font-face` rules, and the shared `.btn`,
+  `.btn-outline`, `.field` and `.menu-item` components.
 - `frontend/safelist.txt`: complete classes used in Django or Alpine branches
   that cannot always be inferred safely from static template scanning.
 - `frontend/check-tailwind-classes.mjs`: verifies the dynamic classes and
-  safelist against the compiled CSS.
+  safelist against the compiled CSS and `premium.css`.
 - `static/css/tailwind.css`: generated, minified CSS served by Django. Do not
   edit it manually.
 - `static/css/premium.css`: active hand-authored storefront components for

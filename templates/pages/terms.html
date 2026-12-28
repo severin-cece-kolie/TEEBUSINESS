@@ -4,26 +4,24 @@
 {% block title %}{% trans "Terms & Conditions" %} - TEEBUSINESS{% endblock %}
 
 {% block content %}
-<section class="py-16 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 class="text-4xl font-bold text-center mb-8">{% trans "Terms & Conditions" %}</h1>
-        <div class="max-w-3xl mx-auto prose">
-            <p class="text-gray-600 mb-4">
+{% trans "Terms & Conditions" as title %}{% include 'includes/page_hero.html' %}
+<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="max-w-prose">
+            <p class="leading-relaxed text-luxury-mid">
                 {% trans "Welcome to TEEBUSINESS. By using our website, you agree to comply with and be bound by the following terms and conditions." %}
             </p>
-            <h2 class="text-2xl font-semibold mt-6 mb-4">{% trans "1. Use of Website" %}</h2>
-            <p class="text-gray-600 mb-4">
+            <h2 class="mb-2 mt-8 text-xl font-bold">{% trans "1. Use of Website" %}</h2>
+            <p class="leading-relaxed text-luxury-mid">
                 {% trans "You agree to use our website for lawful purposes only and in accordance with these Terms." %}
             </p>
-            <h2 class="text-2xl font-semibold mt-6 mb-4">{% trans "2. Products & Services" %}</h2>
-            <p class="text-gray-600 mb-4">
+            <h2 class="mb-2 mt-8 text-xl font-bold">{% trans "2. Products & Services" %}</h2>
+            <p class="leading-relaxed text-luxury-mid">
                 {% trans "All products are subject to availability. We reserve the right to discontinue products without notice." %}
             </p>
-            <h2 class="text-2xl font-semibold mt-6 mb-4">{% trans "3. Pricing" %}</h2>
-            <p class="text-gray-600 mb-4">
+            <h2 class="mb-2 mt-8 text-xl font-bold">{% trans "3. Pricing" %}</h2>
+            <p class="leading-relaxed text-luxury-mid">
                 {% trans "Prices are subject to change without notice. We reserve the right to modify prices at any time." %}
             </p>
-        </div>
-    </div>
-</section>
+  </div>
+</div>
 {% endblock %}

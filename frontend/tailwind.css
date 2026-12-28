@@ -49,46 +49,109 @@
   --color-gray-600: #4b5563;
   --color-gray-800: #1f2937;
 
-  --color-luxury-black: #0a0a0a;
-  --color-luxury-grey: #f6f5f2;
-  --color-luxury-mid: #77736c;
-  --color-luxury-line: #e8e4dc;
-  --color-auth-red: #a23b32;
-  --color-auth-red-dark: #8a3029;
+  /* Brand tokens, taken from the logo: crimson mark, charcoal slab wordmark. */
+  --color-luxury-black: #242424;
+  --color-luxury-grey: #eef0f1;
+  --color-luxury-mid: #5b6064;
+  --color-luxury-line: #d8dcde;
+  --color-brand: #981628;
+  --color-brand-dark: #74101e;
 
-  --font-barlow: "Barlow", sans-serif;
-  --font-inter: "Inter", sans-serif;
-  --font-poppins: "Poppins", sans-serif;
+  --font-display: "Bitter", Rockwell, Georgia, serif;
+  --font-body: "Hanken Grotesk", system-ui, sans-serif;
 
   --radius-sm: 0.125rem;
   --radius-luxury: 8px;
   --blur-sm: 4px;
 }
 
-/* Shared semantic button and form defaults formerly shipped in output.css. */
+@font-face {
+  font-family: "Bitter";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/bitter-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bitter";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/bitter-latin-ext-wght-italic.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/hanken-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
 @layer components {
-  .btn-luxury {
+  /* The display face is only ever used the way the logo uses it: heavy italic slab. */
+  .font-display {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
-    background: #0a0a0a;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.7rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--color-brand);
     color: #fff;
-    padding: 0.85rem 1.75rem;
-    font-family: Barlow, sans-serif;
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    transition:
-      background-color 160ms ease,
-      color 160ms ease,
-      border-color 160ms ease;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
+  .btn:hover { background: var(--color-brand-dark); }
+  .btn:disabled { cursor: not-allowed; opacity: 0.45; }
 
-  .btn-luxury:hover {
-    background: #262626;
+  .btn-outline {
+    background: transparent;
+    border-color: currentColor;
+    color: var(--color-luxury-black);
   }
+  .btn-outline:hover { background: var(--color-luxury-black); border-color: var(--color-luxury-black); color: #fff; }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #a5abaf;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-luxury-black);
+    font-size: 1rem;
+  }
+  .field:focus { border-color: var(--color-luxury-black); }
+  .field-label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 600; }
+
+  .text-link { font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+  .text-link:hover { color: var(--color-brand); }
+
+  .menu-item { display: block; width: 100%; padding: 0.65rem 1rem; text-align: left; font-size: 0.95rem; }
+  .menu-item:hover { background: var(--color-luxury-grey); }
 }
 
 @layer base {
@@ -105,9 +168,23 @@
     border-color: var(--color-gray-200, currentColor);
   }
 
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   input::placeholder,
   textarea::placeholder {
-    color: var(--color-gray-400);
+    color: #6b7176;
   }
 
   button:not(:disabled),

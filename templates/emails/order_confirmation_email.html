@@ -32,7 +32,7 @@
     <p>Order Confirmation</p>
   </div>
   <div class="body">
-    <h2>Thank you for your order, {{ order.user.first_name|default:order.user.username }}!</h2>
+    <h2>Thank you for your order, {{ order.full_name }}!</h2>
     <p>Your order has been received and is being processed. You will receive another email when it ships.</p>
 
     <div class="order-badge">

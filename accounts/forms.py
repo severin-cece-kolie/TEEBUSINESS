@@ -10,11 +10,7 @@ from accounts.models import User
 # Shared styling
 # ─────────────────────────────────────────────────────────────
 
-INPUT_CLASS = (
-    "w-full rounded-xl border border-luxury-line bg-white px-4 py-3.5 text-sm "
-    "text-luxury-black placeholder:text-luxury-mid outline-none transition "
-    "focus:border-luxury-black focus:ring-2 focus:ring-luxury-black/10"
-)
+INPUT_CLASS = "field"
 
 
 def _strip_help_and_labels(form):
@@ -35,8 +31,8 @@ class LoginForm(AuthenticationForm):
     )
 
     error_messages = {
-        'invalid_login': 'The email or password entered is incorrect.',
-        'inactive': 'Please verify your email address to activate your account.',
+        'invalid_login': _('The email or password entered is incorrect.'),
+        'inactive': _('Please verify your email address to activate your account.'),
     }
 
     def __init__(self, *args, **kwargs):
@@ -63,13 +59,13 @@ class LoginForm(AuthenticationForm):
             if user.locked_until and user.locked_until > timezone.now():
                 remaining = max(1, int((user.locked_until - timezone.now()).total_seconds() / 60))
             raise forms.ValidationError(
-                f'Too many attempts. Please try again in {remaining} minutes.',
+                _('Too many attempts. Please try again in %(n)s minutes.') % {'n': remaining},
                 code='locked',
             )
 
         if user.requires_email_verification and not user.is_email_verified:
             raise forms.ValidationError(
-                'Please verify your email address to continue.',
+                _('Please verify your email address to continue.'),
                 code='needs_verification',
             )
 
@@ -150,11 +146,7 @@ class OTPVerificationForm(forms.Form):
         max_length=6,
         min_length=6,
         widget=forms.TextInput(attrs={
-            'class': (
-                'w-full rounded-xl border border-luxury-line bg-white px-4 py-4 text-center '
-                'text-2xl font-semibold tracking-[0.5em] outline-none transition '
-                'focus:border-luxury-black focus:ring-2 focus:ring-luxury-black/10'
-            ),
+            'class': 'field text-center text-2xl font-semibold tracking-[0.4em]',
             'placeholder': '••••••',
             'maxlength': '6',
             'inputmode': 'numeric',
@@ -163,9 +155,9 @@ class OTPVerificationForm(forms.Form):
             'autofocus': True,
         }),
         error_messages={
-            'required': 'Please enter your verification code.',
-            'min_length': 'Your code must be 6 digits.',
-            'max_length': 'Your code must be 6 digits.',
+            'required': _('Please enter your verification code.'),
+            'min_length': _('Your code must be 6 digits.'),
+            'max_length': _('Your code must be 6 digits.'),
         },
     )
 
@@ -178,7 +170,7 @@ class OTPVerificationForm(forms.Form):
     def clean_otp_code(self):
         code = self.cleaned_data.get('otp_code')
         if not self.user:
-            raise forms.ValidationError('Something went wrong. Please request a new code.')
+            raise forms.ValidationError(_('Something went wrong. Please request a new code.'))
 
         from accounts.utils import verify_otp
         is_valid, result = verify_otp(self.user, code, self.purpose)
@@ -192,11 +184,11 @@ class ResendOTPForm(forms.Form):
 
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
-            'class': INPUT_CLASS, 'placeholder': 'you@example.com', 'autocomplete': 'email',
+            'class': INPUT_CLASS, 'placeholder': _('you@example.com'), 'autocomplete': 'email',
         }),
         error_messages={
-            'required': 'Please enter your email address.',
-            'invalid': 'Please enter a valid email address.',
+            'required': _('Please enter your email address.'),
+            'invalid': _('Please enter a valid email address.'),
         },
     )
 
@@ -209,9 +201,9 @@ class ResendOTPForm(forms.Form):
         try:
             user = User.objects.get(email__iexact=email)
         except User.DoesNotExist:
-            raise forms.ValidationError('We couldn’t find an account with this email.')
+            raise forms.ValidationError(_('We couldn’t find an account with this email.'))
         if user.is_email_verified:
-            raise forms.ValidationError('This email is already verified. You can sign in.')
+            raise forms.ValidationError(_('This email is already verified. You can sign in.'))
         self.cleaned_data['user'] = user
         return email
 
@@ -223,13 +215,13 @@ class ProfileForm(forms.ModelForm):
         model = User
         fields = ('first_name', 'last_name', 'email', 'phone_number', 'address', 'city', 'country')
         widgets = {
-            'first_name': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'First name'}),
-            'last_name': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Last name'}),
-            'email': forms.EmailInput(attrs={'class': INPUT_CLASS, 'placeholder': 'you@example.com'}),
-            'phone_number': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Phone number'}),
-            'address': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Street address'}),
-            'city': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'City'}),
-            'country': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Country'}),
+            'first_name': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': _('First name')}),
+            'last_name': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': _('Last name')}),
+            'email': forms.EmailInput(attrs={'class': INPUT_CLASS, 'placeholder': _('you@example.com')}),
+            'phone_number': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': _('Phone number')}),
+            'address': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': _('Street address')}),
+            'city': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': _('City')}),
+            'country': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': _('Country')}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -240,7 +232,7 @@ class ProfileForm(forms.ModelForm):
         email = self.cleaned_data.get('email', '').strip().lower()
         if email != (self.instance.email or '').lower():
             if User.objects.filter(email__iexact=email).exists():
-                raise forms.ValidationError('An account with this email already exists.')
+                raise forms.ValidationError(_('An account with this email already exists.'))
         return email
 
 
@@ -249,12 +241,12 @@ class PasswordResetRequestForm(forms.Form):
 
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
-            'class': INPUT_CLASS, 'placeholder': 'you@example.com',
+            'class': INPUT_CLASS, 'placeholder': _('you@example.com'),
             'autocomplete': 'email', 'autofocus': True,
         }),
         error_messages={
-            'required': 'Please enter your email address.',
-            'invalid': 'Please enter a valid email address.',
+            'required': _('Please enter your email address.'),
+            'invalid': _('Please enter a valid email address.'),
         },
     )
 
@@ -284,7 +276,7 @@ class StyledSetPasswordForm(SetPasswordForm):
         self.fields['new_password2'].widget = forms.PasswordInput(attrs={
             'class': INPUT_CLASS, 'placeholder': _('Confirm new password'), 'autocomplete': 'new-password',
         })
-        self.error_messages['password_mismatch'] = 'The two passwords don’t match.'
+        self.error_messages['password_mismatch'] = _('The two passwords don’t match.')
         _strip_help_and_labels(self)
 
 
@@ -302,5 +294,5 @@ class StyledPasswordChangeForm(PasswordChangeForm):
         self.fields['new_password2'].widget = forms.PasswordInput(attrs={
             'class': INPUT_CLASS, 'placeholder': _('Confirm new password'), 'autocomplete': 'new-password',
         })
-        self.error_messages['password_mismatch'] = 'The two passwords don’t match.'
+        self.error_messages['password_mismatch'] = _('The two passwords don’t match.')
         _strip_help_and_labels(self)

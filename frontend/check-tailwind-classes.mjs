@@ -70,7 +70,10 @@ for (const line of fs.readFileSync(safelistPath, "utf8").split(/\r?\n/)) {
   if (utility && !utility.startsWith("#")) candidates.add(utility);
 }
 
-const css = fs.readFileSync(cssPath, "utf8");
+// premium.css is hand-written and may own classes toggled by Alpine too.
+const css = [cssPath, path.join(root, "static", "css", "premium.css")]
+  .map((file) => fs.readFileSync(file, "utf8"))
+  .join("\n");
 const missing = [...candidates]
   .filter((utility) => !css.includes(`.${escapeClassName(utility)}`))
   .sort();

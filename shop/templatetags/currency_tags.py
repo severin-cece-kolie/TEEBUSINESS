@@ -27,5 +27,8 @@ def convert_price(value, request):
     symbol, precision = CURRENCY_FORMATS.get(current_currency, CURRENCY_FORMATS['GNF'])
     converted = (Decimal(str(value)) * rate).quantize(precision, rounding=ROUND_HALF_UP)
     decimal_places = max(0, -precision.as_tuple().exponent)
-    formatted = f"{converted:,.{decimal_places}f}"
-    return f"{symbol} {formatted}"
+    if current_currency == 'USD':
+        return f"{symbol}{converted:,.{decimal_places}f}"
+    # French notation: "150 000 FG", "16,30 €" (non-breaking spaces).
+    formatted = f"{converted:,.{decimal_places}f}".replace(',', '\u00a0').replace('.', ',')
+    return f"{formatted}\u00a0{symbol}"

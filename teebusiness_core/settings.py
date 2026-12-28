@@ -4,6 +4,8 @@ Standard Django settings stay in this file. Specialized project settings are
 grouped in ``settings_parts`` and imported after the core configuration.
 """
 
+import dj_database_url
+
 # Paths, .env loading and centralized environment helpers.
 from .settings_parts.base import *
 
@@ -20,10 +22,13 @@ ALLOWED_HOSTS = env_list(
     'DJANGO_ALLOWED_HOSTS',
     'localhost,127.0.0.1,testserver',
 )
-ALLOWED_HOSTS.extend([
-    'teebusiness.pythonanywhere.com',
-    '.ngrok-free.dev',
-])
+ALLOWED_HOSTS.append('teebusiness.pythonanywhere.com')
+if env('RENDER_EXTERNAL_HOSTNAME'):  # injected by Render
+    ALLOWED_HOSTS.append(env('RENDER_EXTERNAL_HOSTNAME'))
+if DEBUG:
+    # Anyone can open an ngrok tunnel: accepting these hosts in production would
+    # allow Host-header poisoning of password-reset links.
+    ALLOWED_HOSTS.append('.ngrok-free.dev')
 ALLOWED_HOSTS = list(dict.fromkeys(ALLOWED_HOSTS))
 
 
@@ -62,8 +67,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'accounts.middleware.SecurityHeadersMiddleware',
-    'accounts.middleware.LoginAttemptMiddleware',
-    'accounts.middleware.RateLimitExceptionHandler',
 ]
 
 ROOT_URLCONF = 'teebusiness_core.urls'
@@ -91,11 +94,13 @@ WSGI_APPLICATION = 'teebusiness_core.wsgi.application'
 
 # Database
 
+# SQLite by default; hosts with an ephemeral disk provide DATABASE_URL instead.
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.parse(
+        env('DATABASE_URL') or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=60,
+        conn_health_checks=True,
+    )
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -130,8 +135,7 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'home'
 
-PASSWORD_RESET_TIMEOUT = 3600 * 24
-PASSWORD_RESET_CONFIRM_TIMEOUT = 3600
+PASSWORD_RESET_TIMEOUT = 3600  # reset links are valid for one hour
 
 
 # Internationalization
@@ -167,6 +171,9 @@ STORAGES = {
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+# PythonAnywhere maps /media/ in its Web tab. Hosts without such a mapping
+# (Render) let Django serve the product photos.
+SERVE_MEDIA = env_bool('SERVE_MEDIA', DEBUG)
 
 
 # Specialized project configuration
@@ -187,7 +194,6 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 
 X_FRAME_OPTIONS = 'DENY'
-SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_SSL_REDIRECT = (
     not DEBUG
@@ -217,14 +223,16 @@ if not DEBUG:
 # Emitted by accounts.middleware.SecurityHeadersMiddleware.
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; "
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    "font-src 'self' https://fonts.gstatic.com data:; "
-    "img-src 'self' data: blob: https:; "
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "font-src 'self' data:; "
+    "img-src 'self' data: blob:; "
     "connect-src 'self'; "
     "frame-ancestors 'none'; "
     "base-uri 'self'; "
-    "form-action 'self'"
+    "object-src 'none'; "
+    # Checkout posts to us, then redirects to Stripe's hosted page.
+    "form-action 'self' https://checkout.stripe.com"
 )
 
 

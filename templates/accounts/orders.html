@@ -6,41 +6,41 @@
 {% block content %}
 <section class="bg-white py-12 md:py-16">
   <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-    <h1 class="mb-8 font-barlow text-3xl font-black uppercase tracking-tight md:text-4xl">{% trans "My orders" %}</h1>
+    <h1 class="mb-8 font-display text-3xl md:text-4xl">{% trans "My orders" %}</h1>
 
     {% if orders %}
     <div class="space-y-4">
       {% for order in orders %}
-      <div class="overflow-hidden rounded-2xl border border-luxury-line">
+      <div class="overflow-hidden rounded-lg border border-luxury-line">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-luxury-grey/40 px-5 py-3">
           <div>
-            <p class="text-sm font-bold tracking-widest">#{{ order.order_number }}</p>
-            <p class="text-xs text-luxury-mid">{{ order.created_at|date:"d M Y" }} · {{ order.total_items }} item{{ order.total_items|pluralize }}</p>
+            <p class="text-sm font-bold">#{{ order.order_number }}</p>
+            <p class="text-xs text-luxury-mid">{{ order.created_at|date:"d M Y" }} · {{ order.total_items }} {% trans "item(s)" %}</p>
           </div>
           <div class="flex items-center gap-3">
-            <span class="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white" style="background:{{ order.status_color }}">{{ order.get_status_display }}</span>
-            <span class="font-barlow text-base font-black">{{ order.total_gnf|convert_price:request }}</span>
+            <span class="rounded-full px-3 py-1 text-sm font-semibold text-white" style="background:{{ order.status_color }}">{{ order.get_status_display }}</span>
+            <span class="font-display text-base">{{ order.total_gnf|convert_price:request }}</span>
           </div>
         </div>
         <div class="divide-y divide-luxury-line">
           {% for item in order.items.all %}
-          <div class="flex items-center justify-between px-5 py-2.5 text-sm">
+          <div class="flex items-center justify-between gap-4 px-5 py-2.5 text-sm">
             <span class="text-luxury-mid">{{ item.product_name }} · {% trans "Size" %} {{ item.size }} × {{ item.quantity }}</span>
-            <span class="font-semibold">{{ item.subtotal_gnf|convert_price:request }}</span>
+            <span class="shrink-0 font-semibold">{{ item.subtotal_gnf|convert_price:request }}</span>
           </div>
           {% endfor %}
         </div>
         <div class="flex justify-end gap-3 px-5 py-3">
-          <a href="{% url 'order_invoice' order.order_number %}" target="_blank" class="text-xs font-bold uppercase tracking-widest text-luxury-mid hover:text-luxury-black">{% trans "Invoice" %}</a>
-          <a href="{% url 'order_confirmation' order.order_number %}" class="text-xs font-bold uppercase tracking-widest text-luxury-black underline">{% trans "Details" %}</a>
+          <a href="{% url 'order_invoice' order.order_number %}" target="_blank" class="text-sm font-semibold text-luxury-mid hover:text-luxury-black">{% trans "Invoice" %}</a>
+          <a href="{% url 'order_confirmation' order.order_number %}" class="text-sm font-semibold text-luxury-black underline">{% trans "Details" %}</a>
         </div>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="rounded-2xl border border-luxury-line bg-luxury-grey/40 p-12 text-center">
+    <div class="rounded-lg border border-luxury-line bg-luxury-grey/40 p-12 text-center">
       <p class="text-luxury-mid">{% trans "You have no orders yet." %}</p>
-      <a href="{% url 'catalog' %}" class="mt-5 inline-block rounded-full bg-luxury-black px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-black/90">{% trans "Start shopping" %}</a>
+      <a href="{% url 'catalog' %}" class="btn mt-5">{% trans "Start shopping" %}</a>
     </div>
     {% endif %}
   </div>

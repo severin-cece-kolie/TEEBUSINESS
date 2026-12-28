@@ -1150,21 +1150,329 @@ msgid "No thanks, I’ll just browse"
 msgstr "Non merci, je préfère naviguer"
 
 # === Added by responsive/i18n audit ===
-
 msgid "Curated footwear,"
 msgstr "Des chaussures d'exception,"
 
 msgid "elevated service."
 msgstr "un service à la hauteur."
 
-msgid "The story, mission and values behind TEEBUSINESS — curated premium footwear."
-msgstr "L'histoire, la mission et les valeurs de TEEBUSINESS — des chaussures premium sélectionnées."
+msgid ""
+"The story, mission and values behind TEEBUSINESS — curated premium footwear."
+msgstr ""
+"L'histoire, la mission et les valeurs de TEEBUSINESS — des chaussures "
+"premium sélectionnées."
 
 msgid "Get in touch with TEEBUSINESS — by form, phone, email or WhatsApp."
 msgstr "Contactez TEEBUSINESS — par formulaire, téléphone, email ou WhatsApp."
 
-msgid "Answers to common questions about shipping, payment, returns, authenticity and order tracking."
-msgstr "Tout savoir sur la livraison, le paiement, les retours, l'authenticité et le suivi de commande."
+msgid ""
+"Answers to common questions about shipping, payment, returns, authenticity "
+"and order tracking."
+msgstr ""
+"Tout savoir sur la livraison, le paiement, les retours, l'authenticité et le"
+" suivi de commande."
 
 msgid "Communications Center"
 msgstr "Centre de communication"
+
+msgid ""
+"Slides and clogs in Conakry: pick a colour, order online, pay on delivery."
+msgstr ""
+"Claquettes et sabots à Conakry : choisissez votre couleur, commandez en "
+"ligne, payez à la livraison."
+
+msgid "Slides and clogs in Conakry"
+msgstr "Claquettes et sabots à Conakry"
+
+msgid "Skip to content"
+msgstr "Aller au contenu"
+
+msgid "Main menu"
+msgstr "Menu principal"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "All rights reserved."
+msgstr "Tous droits réservés."
+
+msgid "Photo coming soon"
+msgstr "Photo à venir"
+
+msgid "Available on request"
+msgstr "Sur demande"
+
+msgid "Pick your colour."
+msgstr "Choisissez votre couleur."
+
+msgid ""
+"Slides and clogs delivered in Conakry and across Guinea. You can pay on "
+"delivery."
+msgstr ""
+"Claquettes et sabots livrés à Conakry et partout en Guinée. Vous pouvez "
+"payer à la livraison."
+
+msgid "See this pair"
+msgstr "Voir cette paire"
+
+msgid "Browse the whole shop"
+msgstr "Parcourir la boutique"
+
+msgid "Colours"
+msgstr "Couleurs"
+
+msgid "from"
+msgstr "à partir de"
+
+msgid "In the shop"
+msgstr "En boutique"
+
+msgid "Delivered to your door"
+msgstr "Livré chez vous"
+
+msgid "Unsure about your size?"
+msgstr "Un doute sur votre pointure ?"
+
+msgid ""
+"We stock EU 38 to 48. Tell us what you usually wear and we will advise you "
+"before you order."
+msgstr ""
+"Nous proposons du 38 au 48. Dites-nous ce que vous portez d’habitude et nous"
+" vous conseillons avant la commande."
+
+msgid "Ask on WhatsApp"
+msgstr "Demander sur WhatsApp"
+
+msgid "Know when new colours arrive"
+msgstr "Soyez prévenu des nouvelles couleurs"
+
+msgid "New arrivals, restocks and discounts. Nothing else."
+msgstr "Nouveautés, retours en stock et réductions. Rien d’autre."
+
+msgid "Hear about the next drop first"
+msgstr "Le prochain arrivage, en premier"
+
+msgid "Chat on WhatsApp"
+msgstr "Discuter sur WhatsApp"
+
+msgid "Results for “%(q)s”"
+msgstr "Résultats pour « %(q)s »"
+
+msgid "Category"
+msgstr "Catégorie"
+
+msgid "Brand"
+msgstr "Marque"
+
+msgid "Try another word or remove a filter."
+msgstr "Essayez un autre mot ou retirez un filtre."
+
+msgid "See all products"
+msgstr "Voir tous les produits"
+
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
+
+msgid "Enlarge the photo"
+msgstr "Agrandir la photo"
+
+msgid "Photo"
+msgstr "Photo"
+
+msgid "Size (EU)"
+msgstr "Pointure (EU)"
+
+msgid "Choose a size first."
+msgstr "Choisissez d’abord une pointure."
+
+msgid "left in this size"
+msgstr "en stock dans cette pointure"
+
+msgid "Decrease quantity"
+msgstr "Diminuer la quantité"
+
+msgid "Increase quantity"
+msgstr "Augmenter la quantité"
+
+msgid "Not in stock right now"
+msgstr "Pas en stock pour le moment"
+
+msgid ""
+"Tell us your size: we will let you know when this pair can be delivered."
+msgstr ""
+"Donnez-nous votre pointure : nous vous dirons quand cette paire peut être "
+"livrée."
+
+msgid "Delivery"
+msgstr "Livraison"
+
+msgid "Unworn pairs can be returned within 7 days."
+msgstr "Une paire non portée peut être retournée sous 7 jours."
+
+msgid "Share on WhatsApp"
+msgstr "Partager sur WhatsApp"
+
+msgid "Other colours"
+msgstr "Les autres couleurs"
+
+msgid "Continue without signing in"
+msgstr "Continuer sans se connecter"
+
+msgid "Page not found"
+msgstr "Page introuvable"
+
+msgid "This page does not exist"
+msgstr "Cette page n’existe pas"
+
+msgid "The link may be old, or the pair is no longer sold."
+msgstr "Le lien est peut-être ancien, ou la paire n’est plus vendue."
+
+msgid "Too many attempts"
+msgstr "Trop de tentatives"
+
+msgid ""
+"If an account exists for that address, you’ll receive an email with a link "
+"to reset your password. The link expires in 1 hour."
+msgstr ""
+"Si un compte existe pour cette adresse, vous recevrez un email avec un lien "
+"pour réinitialiser votre mot de passe. Le lien expire dans 1 heure."
+
+msgid "%(n)s colour"
+msgid_plural "%(n)s colours"
+msgstr[0] "%(n)s couleur"
+msgstr[1] "%(n)s couleurs"
+
+msgid "Your name"
+msgstr "Votre nom"
+
+msgid "you@example.com"
+msgstr "vous@exemple.com"
+
+msgid "Phone (optional)"
+msgstr "Téléphone (facultatif)"
+
+msgid "How can we help?"
+msgstr "Comment pouvons-nous vous aider ?"
+
+msgid "Your message"
+msgstr "Votre message"
+
+msgid "Please enter your name."
+msgstr "Indiquez votre nom."
+
+msgid "Please enter your email address."
+msgstr "Indiquez votre adresse email."
+
+msgid "Please enter a valid email address."
+msgstr "Cette adresse email n’est pas valide."
+
+msgid "Please add a subject."
+msgstr "Indiquez un sujet."
+
+msgid "Please write your message."
+msgstr "Écrivez votre message."
+
+msgid "Please provide a little more detail (at least 10 characters)."
+msgstr "Donnez un peu plus de détails (10 caractères au minimum)."
+
+msgid "The email or password entered is incorrect."
+msgstr "Email ou mot de passe incorrect."
+
+msgid "Please verify your email address to activate your account."
+msgstr "Vérifiez votre adresse email pour activer votre compte."
+
+msgid "Please verify your email address to continue."
+msgstr "Vérifiez votre adresse email pour continuer."
+
+msgid "Please enter your verification code."
+msgstr "Saisissez votre code de vérification."
+
+msgid "Your code must be 6 digits."
+msgstr "Le code comporte 6 chiffres."
+
+msgid "Something went wrong. Please request a new code."
+msgstr "Demandez un nouveau code : celui-ci ne peut pas être vérifié."
+
+msgid "We couldn’t find an account with this email."
+msgstr "Aucun compte ne correspond à cet email."
+
+msgid "This email is already verified. You can sign in."
+msgstr "Cet email est déjà vérifié. Vous pouvez vous connecter."
+
+msgid "Phone number"
+msgstr "Téléphone"
+
+msgid "Street address"
+msgstr "Adresse"
+
+msgid "An account with this email already exists."
+msgstr "Un compte existe déjà avec cet email."
+
+msgid "The two passwords don’t match."
+msgstr "Les deux mots de passe ne correspondent pas."
+
+msgid "Your verification session has expired. Please sign in."
+msgstr "Votre session de vérification a expiré. Connectez-vous."
+
+msgid "Your password has been updated."
+msgstr "Votre mot de passe a été modifié."
+
+msgid "Your details have been updated."
+msgstr "Vos informations ont été enregistrées."
+
+msgid "Invalid request format."
+msgstr "Requête invalide."
+
+msgid "Please enter your email or phone number."
+msgstr "Indiquez votre email ou votre numéro de téléphone."
+
+msgid "Please enter a valid phone number."
+msgstr "Ce numéro de téléphone n’est pas valide."
+
+msgid "Welcome back — your subscription is active again."
+msgstr "Votre abonnement est de nouveau actif."
+
+msgid "Thank you for subscribing — check your inbox for new drops!"
+msgstr "C’est noté. Vous serez prévenu des prochains arrivages."
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Confirmed"
+msgstr "Confirmée"
+
+msgid "Processing"
+msgstr "En préparation"
+
+msgid "Shipped"
+msgstr "Expédiée"
+
+msgid "Delivered"
+msgstr "Livrée"
+
+msgid "Cancelled"
+msgstr "Annulée"
+
+msgid "Credit/Debit Card"
+msgstr "Carte bancaire"
+
+msgid "Cash on Delivery"
+msgstr "Paiement à la livraison"
+
+msgid "100%% Authentic"
+msgstr "100 %% authentique"
+
+msgid "Too many attempts. Please try again in %(n)s minutes."
+msgstr "Trop de tentatives. Réessayez dans %(n)s minutes."
+
+msgid "Hello"
+msgstr "Bonjour"
+
+msgid "item(s)"
+msgstr "article(s)"
+
+msgid "You’re already on the list — thank you!"
+msgstr "Vous êtes déjà inscrit. Merci !"

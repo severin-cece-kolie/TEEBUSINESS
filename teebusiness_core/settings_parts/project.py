@@ -3,7 +3,8 @@
 from .base import env, env_bool, env_float, env_int
 
 
-SITE_URL = env('SITE_URL', 'http://localhost:8000')
+# RENDER_EXTERNAL_URL is injected by Render (https://<service>.onrender.com).
+SITE_URL = env('SITE_URL') or env('RENDER_EXTERNAL_URL') or 'http://localhost:8000'
 
 TAX_RATE_PERCENT = env_float('TAX_RATE_PERCENT', 0)
 USD_TO_GNF = env_int('USD_TO_GNF', 9100)
@@ -55,6 +56,9 @@ WHATSAPP_MESSAGE = env(
     'Hello, I would like information about your products.',
 )
 
+# WSGI META key holding the visitor IP when the host provides one, e.g.
+# HTTP_CF_CONNECTING_IP on Render. Empty: last X-Forwarded-For hop.
+CLIENT_IP_HEADER = env('CLIENT_IP_HEADER', '')
 RATELIMIT_ENABLE = env_bool('RATELIMIT_ENABLE', True)
 MAX_LOGIN_ATTEMPTS = env_int('MAX_LOGIN_ATTEMPTS', 5)
 LOCKOUT_DURATION = env_int('LOCKOUT_DURATION', 900)

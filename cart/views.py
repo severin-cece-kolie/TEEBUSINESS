@@ -3,6 +3,8 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import F
 from django.http import HttpResponse, JsonResponse
@@ -10,8 +12,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
+from accounts.ratelimit import rate_limit
 from shop.models import Product, ProductSize
 from . import stripe_service
+from .shipping import shipping_for_zone, shipping_zones_for_display
 from .models import Order, OrderItem, Payment
 
 logger = logging.getLogger('cart')
@@ -58,25 +62,6 @@ def _cancel_unpaid_order(order, payment_status='cancelled'):
     order.payments.filter(status='pending').update(status=payment_status)
 
 
-def shipping_for_zone(zone):
-    """Fixed shipping price (GNF, Decimal) for a delivery zone."""
-    z = settings.SHIPPING_ZONES.get(zone) or settings.SHIPPING_ZONES[settings.SHIPPING_DEFAULT_ZONE]
-    if 'gnf' in z:
-        return Decimal(str(z['gnf']))
-    return Decimal(str(int(z['usd']) * settings.USD_TO_GNF))
-
-
-def _shipping_zones_for_display():
-    """List of zones with their GNF price (and USD label for international)."""
-    out = []
-    for key, z in settings.SHIPPING_ZONES.items():
-        out.append({
-            'key': key, 'label': z['label'],
-            'gnf': int(shipping_for_zone(key)), 'usd': z.get('usd'),
-        })
-    return out
-
-
 def _checkout_totals(subtotal, zone=None):
     """Return (shipping, tax, total) as Decimals from a GNF subtotal + zone."""
     subtotal = Decimal(str(subtotal))
@@ -97,6 +82,7 @@ def _currency_js(request):
     return {
         'rate': float(CURRENCY_RATES.get(cur, 1)),
         'symbol': symbol,
+        'symbol_after': cur != 'USD',
         'decimals': max(0, -precision.as_tuple().exponent),
     }
 
@@ -174,7 +160,7 @@ def cart(request):
     groups, total_gnf, total_qty = _build_cart(request)
     return render(request, 'cart/cart.html', {
         'groups': groups, 'total_gnf': total_gnf, 'total_qty': total_qty,
-        'shipping_zones': _shipping_zones_for_display(),
+        'shipping_zones': shipping_zones_for_display(),
     })
 
 
@@ -320,12 +306,13 @@ def checkout(request):
         'tax_rate': settings.TAX_RATE_PERCENT, 'prefill': prefill,
         'payment_choices': payment_choices,
         'stripe_enabled': stripe_on,
-        'shipping_zones': _shipping_zones_for_display(),
+        'shipping_zones': shipping_zones_for_display(),
         'default_zone': default_zone,
         'currency_js': _currency_js(request),
     })
 
 
+@rate_limit('place_order', max_attempts=20, window_minutes=60)
 @transaction.atomic
 def place_order(request):
     """Validate input + stock, create the Order, deduct stock, clear the cart."""
@@ -342,10 +329,23 @@ def place_order(request):
               ('full_name', 'phone', 'email', 'city', 'district', 'address', 'payment_method')}
     required = ['full_name', 'phone', 'email', 'city', 'address']
     missing = [f for f in required if not fields[f]]
-    if missing or '@' not in fields['email']:
+    try:
+        validate_email(fields['email'])
+        email_ok = True
+    except ValidationError:
+        email_ok = False
+    too_long = any(
+        len(fields[name]) > (Order._meta.get_field(name).max_length or 1000)
+        for name in ('full_name', 'phone', 'email', 'city', 'district', 'address')
+    )
+    if missing or not email_ok or too_long:
         messages.error(request, 'Veuillez remplir tous les champs obligatoires avec un email valide.')
         return redirect('checkout')
-    if fields['payment_method'] not in dict(Order.PAYMENT_CHOICES):
+    allowed_payments = {
+        value for value, _label in Order.PAYMENT_CHOICES
+        if value != 'stripe' or stripe_service.stripe_available()
+    }
+    if fields['payment_method'] not in allowed_payments:
         fields['payment_method'] = 'cod'
 
     # --- Delivery zone (authoritative shipping price is computed server-side) ---
@@ -463,7 +463,10 @@ def stripe_success(request):
     if not order.is_paid and session_id and stripe_service.stripe_available():
         try:
             session = stripe_service.retrieve_session(session_id)
-            if session.get('payment_status') == 'paid':
+            # The session must belong to THIS order: otherwise the id of one
+            # paid (cheap) session could be replayed to mark another order paid.
+            belongs = session.get('client_reference_id') == order.order_number
+            if belongs and session.get('payment_status') == 'paid':
                 payment = order.payments.filter(stripe_session_id=session_id).first() \
                     or order.payments.first()
                 intent = session.get('payment_intent') or ''

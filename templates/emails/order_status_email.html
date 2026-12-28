@@ -33,7 +33,7 @@
   </div>
   <div class="body">
     <h2>Your order has been updated</h2>
-    <p>Hello {{ order.user.first_name|default:order.user.username }},</p>
+    <p>Hello {{ order.full_name }},</p>
     <p>The status of your order <strong>#{{ order.order_number }}</strong> has changed:</p>
 
     {% if status == 'processing' %}

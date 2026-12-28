@@ -1,21 +1,9 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-{% block title %}{% trans "Wishlist" %} - TEEBUSINESS{% endblock %}
+{% block title %}{% trans "Wishlist" %} — TEEBUSINESS{% endblock %}
 
 {% block content %}
-<section class="py-16 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 class="text-4xl font-bold text-center mb-8">{% trans "My Wishlist" %}</h1>
-
-        <div class="max-w-3xl mx-auto">
-            <div class="bg-gray-50 p-8 rounded-lg">
-                <p class="text-gray-600">{% trans "Your wishlist is empty." %}</p>
-                <a href="{% url 'catalog' %}" class="inline-block mt-4 bg-black text-white px-6 py-3 rounded-full font-bold hover:bg-gray-800 transition">
-                    {% trans "Browse Products" %}
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
+{% trans "My Wishlist" as title %}{% trans "Your wishlist is empty." as subtitle %}{% trans "Browse Products" as cta_label %}{% url 'catalog' as cta_url %}
+{% include 'includes/page_hero.html' %}
 {% endblock %}

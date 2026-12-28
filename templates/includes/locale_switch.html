@@ -1,0 +1,14 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}
+<form action="{% url 'set_language' %}" method="post" class="flex">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <select name="language" onchange="this.form.submit()" aria-label="{% trans 'Language' %}" class="h-11 cursor-pointer rounded-md bg-transparent px-2 text-sm font-medium hover:bg-luxury-grey">
+    <option value="fr" {% if LANGUAGE_CODE == 'fr' %}selected{% endif %}>FR</option>
+    <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>EN</option>
+  </select>
+</form>
+<select onchange="if(this.value){window.location.href=this.value;}" aria-label="{% trans 'Currency' %}" class="h-11 cursor-pointer rounded-md bg-transparent px-2 text-sm font-medium hover:bg-luxury-grey">
+  {% for code, option in available_currencies.items %}
+  <option value="{% url 'set_currency' %}?currency={{ code }}&next={{ request.get_full_path|urlencode:'' }}" {% if current_currency == code %}selected{% endif %}>{{ code }}</option>
+  {% endfor %}
+</select>

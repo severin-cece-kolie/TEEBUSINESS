@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if request.user.is_authenticated %}
+<p class="truncate px-4 py-2 text-sm text-luxury-mid">{{ request.user.email }}</p>
+<a href="{% url 'dashboard' %}" class="menu-item">{% trans "My Account" %}</a>
+<a href="{% url 'orders' %}" class="menu-item">{% trans "My Orders" %}</a>
+<a href="{% url 'profile' %}" class="menu-item">{% trans "My Profile" %}</a>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="menu-item text-brand">{% trans "Logout" %}</button></form>
+{% else %}
+<a href="{% url 'login' %}" class="menu-item">{% trans "Login" %}</a>
+<a href="{% url 'register' %}" class="menu-item">{% trans "Create an account" %}</a>
+{% endif %}

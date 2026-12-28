@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -8,6 +9,7 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
+from django.utils.translation import gettext as _
 
 from .forms import (
     LoginForm, ProfileForm, RegisterForm,
@@ -16,6 +18,7 @@ from .forms import (
 )
 from .email_utils import send_welcome_email, send_password_reset_email
 from .models import User
+from .ratelimit import hit, rate_limit, too_many
 from .utils import (
     generate_otp, send_otp_email, get_client_ip,
     log_security_event,
@@ -33,6 +36,7 @@ def _find_user_by_identifier(identifier):
 
 
 @never_cache
+@rate_limit('login', max_attempts=30, window_minutes=15)
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
@@ -79,6 +83,7 @@ def login_view(request):
 
 
 @never_cache
+@rate_limit('register', max_attempts=10, window_minutes=60)
 def register_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
@@ -121,8 +126,13 @@ def verify_otp_view(request, user_id=None):
         user = None
 
     if user is None:
-        messages.error(request, 'Your verification session has expired. Please sign in.')
+        messages.error(request, _('Your verification session has expired. Please sign in.'))
         return redirect('login')
+
+    # Six digits only resist guessing if attempts are capped per account, across
+    # successive codes: requesting a new code must not reset the budget.
+    if request.method == 'POST' and not hit('otp_verify', user.pk, 10, 3600):
+        return too_many(request)
 
     form = OTPVerificationForm(
         data=request.POST or None,
@@ -131,6 +141,7 @@ def verify_otp_view(request, user_id=None):
     )
 
     if request.method == 'POST' and form.is_valid():
+        was_active = user.is_active
         user.is_active = True
         user.is_email_verified = True
         user.email_verification_date = timezone.now()
@@ -139,6 +150,11 @@ def verify_otp_view(request, user_id=None):
 
         request.session.pop('pending_verification_user_id', None)
         log_security_event(user, 'otp_verified', request)
+        if was_active:
+            # Existing account (staff included): the code proves the mailbox, it
+            # does not replace the password.
+            messages.success(request, 'Votre email est vérifié. Vous pouvez vous connecter.')
+            return redirect('login')
         send_welcome_email(user, request)
 
         # Our EmailBackend is non-default, so be explicit about the backend.
@@ -149,11 +165,14 @@ def verify_otp_view(request, user_id=None):
 
 
 @never_cache
+@rate_limit('otp_resend', max_attempts=10, window_minutes=60)
 def resend_otp_view(request):
     form = ResendOTPForm(request.POST or None)
 
     if request.method == 'POST' and form.is_valid():
         user = form.cleaned_data['user']
+        if not hit('otp_send', user.pk, settings.OTP_RESEND_LIMIT, 3600):
+            return too_many(request)
         otp = generate_otp(user, purpose='email_verification')
         sent = send_otp_email(user, otp, request)
         if sent:
@@ -170,75 +189,44 @@ def resend_otp_view(request):
 
 
 @never_cache
+@rate_limit('community_signup', max_attempts=10, window_minutes=60)
 def community_signup(request):
     """
-    Lead-capture from the 'Join Community' popup. Creates an active account
-    and logs the visitor in immediately, without leaving the current page.
-    Returns JSON so the popup can close and the user keeps browsing.
+    Lead capture from the community popup: adds the visitor to the subscriber
+    list and nothing else. An email address is public information, so it must
+    never open a session or create an account by itself.
     """
     import json
     from django.http import JsonResponse
     from django.core.validators import validate_email
     from django.core.exceptions import ValidationError
+    from communication.models import NewsletterSubscriber
 
     if request.method != 'POST':
-        return JsonResponse({'status': 'error', 'message': 'Method not allowed.'}, status=405)
+        return JsonResponse({'status': 'error', 'message': 'Méthode non autorisée.'}, status=405)
 
     try:
         data = json.loads(request.body or '{}')
-    except json.JSONDecodeError:
-        return JsonResponse({'status': 'error', 'message': 'Invalid request.'}, status=400)
-
-    email = (data.get('email') or '').strip().lower()
-    full_name = (data.get('full_name') or '').strip()
+        email = str(data.get('email') or '').strip().lower()
+        full_name = str(data.get('full_name') or '').strip()[:255]
+    except (ValueError, AttributeError):
+        return JsonResponse({'status': 'error', 'message': 'Requête invalide.'}, status=400)
 
     try:
         validate_email(email)
     except ValidationError:
-        return JsonResponse({'status': 'error', 'message': 'Please enter a valid email address.'}, status=400)
+        return JsonResponse({'status': 'error', 'message': 'Veuillez saisir un email valide.'}, status=400)
 
-    first_name, _, last_name = full_name.partition(' ')
+    if not NewsletterSubscriber.objects.filter(email__iexact=email).exists():
+        NewsletterSubscriber.objects.create(
+            full_name=full_name or email.split('@')[0],
+            email=email,
+            source='website',
+            status='active',
+        )
 
-    existing = User.objects.filter(email__iexact=email).first()
-    if existing is not None:
-        # Already registered — don't duplicate. Log them in only if already
-        # authenticated isn't possible here, so just acknowledge.
-        if not request.user.is_authenticated and existing.is_active:
-            login(request, existing, backend='accounts.backends.EmailBackend')
-        return JsonResponse({'status': 'success', 'message': 'Welcome back to the TEEBUSINESS community.'})
-
-    user = User(
-        username=email,
-        email=email,
-        first_name=first_name,
-        last_name=last_name,
-        is_active=True,            # No OTP gate for lead capture
-        is_email_verified=False,   # They can verify / set a password later
-    )
-    from django.utils.crypto import get_random_string
-    user.set_password(get_random_string(20))
-    user.save()
-
-    # Also capture them as a newsletter subscriber (best-effort).
-    try:
-        from communication.models import NewsletterSubscriber
-        if not NewsletterSubscriber.objects.filter(email__iexact=email).exists():
-            NewsletterSubscriber.objects.create(
-                full_name=full_name or email.split('@')[0],
-                email=email,
-                source='website',
-                status='active',
-            )
-    except Exception:
-        pass
-
-    login(request, user, backend='accounts.backends.EmailBackend')
-    try:
-        send_welcome_email(user, request)
-    except Exception:
-        pass
-
-    return JsonResponse({'status': 'success', 'message': 'Welcome to the TEEBUSINESS community.'})
+    # Same answer whether or not the address is already known.
+    return JsonResponse({'status': 'success', 'message': 'C’est noté. Vous serez prévenu des prochains arrivages.'})
 
 
 def logout_view(request):
@@ -280,7 +268,7 @@ def change_password_view(request):
         user = form.save()
         update_session_auth_hash(request, user)  # stay logged in
         log_security_event(user, 'password_changed', request, {'action': 'changed_in_account'})
-        messages.success(request, 'Your password has been updated.')
+        messages.success(request, _('Your password has been updated.'))
         return redirect('profile')
     return render(request, 'accounts/change_password.html', {'form': form})
 
@@ -291,13 +279,14 @@ def profile_view(request):
 
     if request.method == 'POST' and form.is_valid():
         form.save()
-        messages.success(request, 'Your details have been updated.')
+        messages.success(request, _('Your details have been updated.'))
         return redirect('profile')
 
     return render(request, 'accounts/profile.html', {'form': form})
 
 
 @method_decorator(never_cache, name='dispatch')
+@method_decorator(rate_limit('password_reset', 5, 30, identifier='email'), name='dispatch')
 class CustomPasswordResetView(PasswordResetView):
     """Sends the reset link via our branded HTML email template."""
     template_name = 'accounts/password_reset.html'

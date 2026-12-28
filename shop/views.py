@@ -2,6 +2,8 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from cart.shipping import shipping_zones_for_display
+
 from .models import Product, Category, Brand
 from .pagination import paginate
 
@@ -17,7 +19,7 @@ def catalog(request):
 
     if category_slug:
         products = products.filter(category__slug=category_slug)
-    if brand_id:
+    if brand_id.isdecimal():
         products = products.filter(brand_id=brand_id)
     if search_q:
         products = products.filter(name__icontains=search_q)
@@ -40,11 +42,16 @@ def product_detail(request, slug):
         Product.objects.select_related('category', 'brand').prefetch_related('images', 'sizes'),
         slug=slug, is_active=True,
     )
-    similar = Product.objects.filter(
-        category=product.category, is_active=True,
-    ).exclude(id=product.id)[:4]
+    similar = (Product.objects.active_listing()
+               .filter(category=product.category)
+               .exclude(id=product.id)[:4])
     return render(request, 'shop/product_detail.html', {
         'product': product,
+        'gallery': [
+            {'url': img.image.url, 'cutout': img.is_cutout} for img in product.images.all()
+        ],
+        'stock': {s.size: s.quantity for s in product.sizes.all()},
+        'shipping_zones': shipping_zones_for_display(),
         'similar_products': similar,
         'share_url': request.build_absolute_uri(),
     })
